@@ -47,7 +47,7 @@ workflows:
       - SparkConnect.zip
 
 
-        ios-device:
+ios-device:
     name: Spark Connect iPhone IPA
     instance_type: mac_mini_m2
     max_build_duration: 60
