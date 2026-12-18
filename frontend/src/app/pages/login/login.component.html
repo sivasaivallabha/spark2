@@ -1,0 +1,175 @@
+<div class="login-page">
+
+  <!-- Branding section -->
+
+  <section class="brand-section">
+
+    <div class="brand-content">
+
+      <div class="brand-logo">
+        ♥ Spark
+      </div>
+
+      <h1>
+        Real people.
+        <br>
+        Real connections.
+      </h1>
+
+      <p>
+        Discover new people, start meaningful
+        conversations and find someone special.
+      </p>
+
+    </div>
+
+    <div class="circle circle-one"></div>
+    <div class="circle circle-two"></div>
+
+  </section>
+
+  <!-- Login section -->
+
+  <section class="login-section">
+
+    <div class="login-card">
+
+      <div class="mobile-logo">
+        ♥ Spark
+      </div>
+
+      <h2>Welcome back</h2>
+
+      <p class="subtitle">
+        Sign in to continue your journey.
+      </p>
+
+      <form
+        [formGroup]="loginForm"
+        (ngSubmit)="onLogin()"
+        novalidate>
+
+        <!-- Email -->
+
+        <div class="form-group">
+
+          <label for="email">
+            Email address
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+          >
+
+          @if (
+            loginForm.controls.email.touched &&
+            loginForm.controls.email.invalid
+          ) {
+
+            <small class="validation-error">
+              Please enter a valid email address.
+            </small>
+
+          }
+
+        </div>
+
+        <!-- Password -->
+
+        <div class="form-group">
+
+          <label for="password">
+            Password
+          </label>
+
+          <div class="password-container">
+
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            >
+
+            <button
+              type="button"
+              class="toggle-button"
+              (click)="togglePassword()">
+
+              {{ showPassword() ? 'Hide' : 'Show' }}
+
+            </button>
+
+          </div>
+
+          @if (
+            loginForm.controls.password.touched &&
+            loginForm.controls.password.invalid
+          ) {
+
+            <small class="validation-error">
+              Password is required.
+            </small>
+
+          }
+
+        </div>
+
+        <!-- Authentication error -->
+
+        @if (errorMessage()) {
+
+          <div class="error-box" role="alert">
+            {{ errorMessage() }}
+          </div>
+
+        }
+
+        <!-- Login button -->
+
+        <button
+          type="submit"
+          class="login-button"
+          [disabled]="loading()">
+
+          @if (loading()) {
+
+            <span class="spinner"></span>
+            Signing in...
+
+          } @else {
+
+            Sign In
+
+          }
+
+        </button>
+
+      </form>
+
+      <!-- Registration navigation -->
+
+      <p class="register-text">
+
+        Don't have an account?
+
+        <a routerLink="/register">
+          Create account
+        </a>
+
+      </p>
+
+      <p class="age-notice">
+        You must be 18 or older to use Spark Connect.
+      </p>
+
+    </div>
+
+  </section>
+
+</div>

@@ -1,0 +1,123 @@
+<div class="home-page">
+
+  <!-- Navigation bar -->
+
+  <header class="navbar">
+
+    <div class="logo">
+      ♥ Spark
+    </div>
+
+    <button class="logout-btn" (click)="logout()">
+      Logout
+    </button>
+
+  </header>
+
+  <main class="content">
+
+    <!-- Loading -->
+
+    @if (loading()) {
+
+      <div class="loading">
+        Loading your profile...
+      </div>
+
+    }
+
+    <!-- Error -->
+
+    @if (errorMessage()) {
+
+      <div class="error" role="alert">
+
+        <p>{{ errorMessage() }}</p>
+
+        <button (click)="loadProfile()">
+          Try Again
+        </button>
+
+      </div>
+
+    }
+
+    <!-- User profile -->
+
+    @if (profile(); as user) {
+
+      <div class="profile-card">
+
+        <div class="profile-banner"></div>
+
+        <div class="profile-content">
+
+          <div class="avatar">
+            {{ user.fullName.charAt(0).toUpperCase() }}
+          </div>
+
+          <h1>Welcome, {{ user.fullName }}!</h1>
+
+          <p class="username">
+            {{ '@' + user.username }}
+          </p>
+
+          <div class="status">
+            {{ user.isActive ? 'Active Account' : 'Inactive Account' }}
+          </div>
+
+          <div class="details">
+
+            <div class="detail">
+              <label>Full Name</label>
+              <p>{{ user.fullName }}</p>
+            </div>
+
+            <div class="detail">
+              <label>Username</label>
+              <p>{{ user.username }}</p>
+            </div>
+
+            <div class="detail">
+              <label>Email Address</label>
+              <p>{{ email() }}</p>
+            </div>
+
+            <div class="detail">
+              <label>Gender</label>
+              <p>{{ user.gender }}</p>
+            </div>
+
+            <div class="detail">
+              <label>Date of Birth</label>
+              <p>
+                {{ user.dateOfBirth | date:'dd MMM yyyy':'UTC' }}
+              </p>
+            </div>
+
+            <div class="detail">
+              <label>City</label>
+              <p>{{ user.city || 'Not provided' }}</p>
+            </div>
+
+            <div class="detail">
+              <label>Member Since</label>
+              <p>{{ user.createdAt | date:'dd MMM yyyy' }}</p>
+            </div>
+
+            <div class="detail">
+              <label>Bio</label>
+              <p>{{ user.bio || 'No bio added yet' }}</p>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+  </main>
+
+</div>

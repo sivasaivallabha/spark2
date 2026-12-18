@@ -1,0 +1,275 @@
+<div class="register-page">
+
+  <div class="register-card">
+
+    <div class="brand">
+      ♥ Spark
+    </div>
+
+    <h1>Create your account</h1>
+
+    <p class="subtitle">
+      Your next connection starts here.
+    </p>
+
+    <form
+      [formGroup]="registerForm"
+      (ngSubmit)="onRegister()"
+      novalidate>
+
+      <div class="form-grid">
+
+        <!-- Full Name -->
+
+        <div class="form-group">
+
+          <label for="fullName">Full name</label>
+
+          <input
+            id="fullName"
+            type="text"
+            formControlName="fullName"
+            placeholder="Enter full name"
+            autocomplete="name"
+          >
+
+          @if (
+            registerForm.controls.fullName.touched &&
+            registerForm.controls.fullName.invalid
+          ) {
+            <small>Enter a valid name of 3–100 characters.</small>
+          }
+
+        </div>
+
+        <!-- Username -->
+
+        <div class="form-group">
+
+          <label for="username">Username</label>
+
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            placeholder="Choose a username"
+            autocomplete="username"
+          >
+
+          @if (
+            registerForm.controls.username.touched &&
+            registerForm.controls.username.invalid
+          ) {
+            <small>
+              Use 4–50 letters, numbers or underscores.
+            </small>
+          }
+
+        </div>
+
+        <!-- Email -->
+
+        <div class="form-group full-width">
+
+          <label for="email">Email address</label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+          >
+
+          @if (
+            registerForm.controls.email.touched &&
+            registerForm.controls.email.invalid
+          ) {
+            <small>Enter a valid email address.</small>
+          }
+
+        </div>
+
+        <!-- Date of Birth -->
+
+        <div class="form-group">
+
+          <label for="dateOfBirth">Date of birth</label>
+
+          <input
+            id="dateOfBirth"
+            type="date"
+            formControlName="dateOfBirth"
+          >
+
+          @if (
+            registerForm.controls.dateOfBirth.touched &&
+            registerForm.controls.dateOfBirth.invalid
+          ) {
+            <small>Date of birth is required.</small>
+          }
+
+        </div>
+
+        <!-- Gender -->
+
+        <div class="form-group">
+
+          <label for="gender">Gender</label>
+
+          <select id="gender" formControlName="gender">
+
+            <option value="">Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+
+          </select>
+
+          @if (
+            registerForm.controls.gender.touched &&
+            registerForm.controls.gender.invalid
+          ) {
+            <small>Please select your gender.</small>
+          }
+
+        </div>
+
+        <!-- City -->
+
+        <div class="form-group full-width">
+
+          <label for="city">City</label>
+
+          <input
+            id="city"
+            type="text"
+            formControlName="city"
+            placeholder="Enter your city"
+            autocomplete="address-level2"
+          >
+
+          @if (
+            registerForm.controls.city.touched &&
+            registerForm.controls.city.invalid
+          ) {
+            <small>Enter a valid city.</small>
+          }
+
+        </div>
+
+        <!-- Password -->
+
+        <div class="form-group">
+
+          <label for="password">Password</label>
+
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Minimum 8 characters"
+            autocomplete="new-password"
+          >
+
+          @if (
+            registerForm.controls.password.touched &&
+            registerForm.controls.password.invalid
+          ) {
+            <small>Minimum 8 characters required.</small>
+          }
+
+        </div>
+
+        <!-- Confirm Password -->
+
+        <div class="form-group">
+
+          <label for="confirmPassword">
+            Confirm password
+          </label>
+
+          <input
+            id="confirmPassword"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="confirmPassword"
+            placeholder="Re-enter password"
+            autocomplete="new-password"
+          >
+
+          @if (
+            registerForm.controls.confirmPassword.touched &&
+            registerForm.controls.confirmPassword.invalid
+          ) {
+            <small>Confirm your password.</small>
+          }
+
+        </div>
+
+      </div>
+
+      <!-- Password visibility -->
+
+      <button
+        type="button"
+        class="show-password"
+        (click)="togglePassword()">
+
+        {{ showPassword() ? 'Hide passwords' : 'Show passwords' }}
+
+      </button>
+
+      <!-- Error message -->
+
+      @if (errorMessage()) {
+
+        <div class="error-message" role="alert">
+          {{ errorMessage() }}
+        </div>
+
+      }
+
+      <!-- Success message -->
+
+      @if (successMessage()) {
+
+        <div class="success-message" role="status">
+          {{ successMessage() }}
+        </div>
+
+      }
+
+      <!-- Register button -->
+
+      <button
+        class="register-button"
+        type="submit"
+        [disabled]="loading()">
+
+        @if (loading()) {
+          Creating account...
+        } @else {
+          Create Account
+        }
+
+      </button>
+
+    </form>
+
+    <p class="login-link">
+
+      Already have an account?
+
+      <a routerLink="/login">
+        Sign In
+      </a>
+
+    </p>
+
+    <p class="age-notice">
+      Spark Connect is exclusively for adults aged 18 and above.
+    </p>
+
+  </div>
+
+</div>
