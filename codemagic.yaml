@@ -1,0 +1,46 @@
+workflows:
+  ios-simulator:
+    name: Spark Connect iOS Simulator
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+
+    environment:
+      node: 22
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Install frontend dependencies
+        script: |
+          cd frontend
+          npm ci
+
+      - name: Build Angular application
+        script: |
+          cd frontend
+          npm run build
+
+      - name: Sync Capacitor iOS
+        script: |
+          cd frontend
+          npx cap sync ios
+
+      - name: Build iOS Simulator application
+        script: |
+          cd frontend/ios/App
+          xcodebuild build \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$CM_BUILD_DIR/build" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package simulator application
+        script: |
+          cd "$CM_BUILD_DIR/build/Build/Products/Debug-iphonesimulator"
+          ditto -c -k --keepParent App.app "$CM_BUILD_DIR/SparkConnect.zip"
+
+    artifacts:
+      - SparkConnect.zip
