@@ -4,6 +4,8 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProfilesModule } from './profiles/profiles.module.js';
+import { SwipesModule } from './swipes/swipes.module.js';
+import { ChatModule } from './chat/chat.module.js';
 
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -20,6 +22,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     PrismaModule,
     ProfilesModule,
+    SwipesModule,
+    ChatModule,
   ],
   controllers: [AppController],
   providers: [AppService],

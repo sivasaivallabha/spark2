@@ -24,6 +24,11 @@ import {
   ProfileService
 } from '../../services/profile.service';
 
+import {
+  SwipeService,
+  UserMatch
+} from '../../services/swipe.service';
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -40,6 +45,8 @@ export class DashboardComponent implements OnInit {
 
   private profileService = inject(ProfileService);
 
+  private swipeService = inject(SwipeService);
+
   private router = inject(Router);
 
   profile = signal<Profile | null>(null);
@@ -48,7 +55,29 @@ export class DashboardComponent implements OnInit {
 
   errorMessage = signal('');
 
-  // Retrieve the first name
+  // Matches information
+
+  matches = signal<UserMatch[]>([]);
+
+  matchesLoading = signal(false);
+
+  matchesError = signal('');
+
+  totalMatches = computed(() => {
+
+    return this.matches().length;
+
+  });
+
+  // Display latest five matches
+
+  recentMatches = computed(() => {
+
+    return this.matches().slice(0, 5);
+
+  });
+
+  // Retrieve first name
 
   firstName = computed(() => {
 
@@ -76,7 +105,7 @@ export class DashboardComponent implements OnInit {
 
   }
 
-  // Calculate profile completion percentage
+  // Calculate profile completion
 
   profileProgress = computed(() => {
 
@@ -114,7 +143,7 @@ export class DashboardComponent implements OnInit {
 
   }
 
-  // Load authenticated user details
+  // Load dashboard details
 
   async loadDashboard(): Promise<void> {
 
@@ -140,6 +169,10 @@ export class DashboardComponent implements OnInit {
 
       this.profile.set(response.profile);
 
+      // Load matches independently
+
+      void this.loadMatches();
+
     } catch (error: unknown) {
 
       if (
@@ -162,6 +195,89 @@ export class DashboardComponent implements OnInit {
       this.loading.set(false);
 
     }
+
+  }
+
+  // Retrieve mutual matches
+
+  async loadMatches(): Promise<void> {
+
+    if (this.matchesLoading()) {
+      return;
+    }
+
+    this.matchesLoading.set(true);
+
+    this.matchesError.set('');
+
+    try {
+
+      const response =
+        await this.swipeService.getMyMatches();
+
+      if (response.success) {
+
+        this.matches.set(response.matches);
+
+      } else {
+
+        this.matchesError.set(
+          'Unable to load matches.'
+        );
+
+      }
+
+    } catch (error: unknown) {
+
+      if (
+        error instanceof HttpErrorResponse &&
+        error.status === 401
+      ) {
+
+        await this.router.navigate(['/login']);
+
+        return;
+
+      }
+
+      this.matchesError.set(
+        'Unable to load matches.'
+      );
+
+    } finally {
+
+      this.matchesLoading.set(false);
+
+    }
+
+  }
+
+  // Handle unavailable profile images
+
+  handleMatchImageError(matchId: string): void {
+
+    this.matches.update(matches =>
+
+      matches.map(match => {
+
+        if (match.matchId !== matchId) {
+          return match;
+        }
+
+        return {
+
+          ...match,
+
+          profile: {
+            ...match.profile,
+            profileImage: null
+          }
+
+        };
+
+      })
+
+    );
 
   }
 

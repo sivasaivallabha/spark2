@@ -49,7 +49,7 @@ export class ProfilesService {
   }
 
   // Verify the logged-in user
-  private async verifyUser(token: string) {
+  async verifyUser(token: string) {
 
     const { data, error } =
       await this.supabase.auth.getUser(token);
@@ -879,7 +879,7 @@ private getDiscoveryStorageClient() {
 }
 // Calculate age from date of birth
 
-private calculateAge(dateOfBirth: Date): number {
+ calculateAge(dateOfBirth: Date): number {
 
   const today = new Date();
 
@@ -989,23 +989,50 @@ async discoverProfiles(token: string) {
   // Find compatible profiles
 
   const profiles =
-    await this.prisma.profile.findMany({
+  await this.prisma.profile.findMany({
 
-      where: {
+    where: {
 
-        // Exclude current user
+      // Exclude current user
 
-        id: {
+      id: {
+        not: user.id
+      },
 
-          not: user.id
+      // Exclude profiles already liked
+      // or passed by the current user
 
-        },
+      receivedSwipes: {
 
-        // Only active and completed accounts
+        none: {
+          senderId: user.id
+        }
 
-        isActive: true,
+      },
 
-        profileCompleted: true,
+      // Exclude existing matches
+
+      matchesAsUserOne: {
+
+        none: {
+          userTwoId: user.id
+        }
+
+      },
+
+      matchesAsUserTwo: {
+
+        none: {
+          userOneId: user.id
+        }
+
+      },
+
+      // Only active and completed profiles
+
+      isActive: true,
+
+      profileCompleted: true,
 
         profileImage: {
 
@@ -1277,5 +1304,41 @@ async discoverProfiles(token: string) {
   };
 
 }
+// Generate temporary profile photo URL for a match
 
+async getMatchedProfileImage(
+  profileId: string,
+  imagePath: string | null
+): Promise<string | null> {
+
+  if (!imagePath) {
+    return null;
+  }
+
+  // Verify that the image belongs to this profile
+
+  if (
+    !imagePath.startsWith(`${profileId}/`) ||
+    !/^[a-f0-9-]+\.webp$/i.test(
+      imagePath.slice(profileId.length + 1)
+    )
+  ) {
+    return null;
+  }
+
+  const supabase =
+    this.getDiscoveryStorageClient();
+
+  const { data, error } =
+    await supabase.storage
+      .from('profile-images')
+      .createSignedUrl(imagePath, 900);
+
+  if (error || !data) {
+    return null;
+  }
+
+  return data.signedUrl;
+
+}
 }

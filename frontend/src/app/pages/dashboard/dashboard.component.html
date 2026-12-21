@@ -214,9 +214,128 @@
 
             </div>
 
-            <h3>Matches</h3>
+            <!-- Recently matched profiles -->
 
-            <p>Coming soon</p>
+<section class="recent-matches-card">
+
+  <div class="recent-header">
+
+    <h2 class="section-title">
+
+      Recent Matches
+
+    </h2>
+
+    <a routerLink="/matches">
+
+      View All →
+
+    </a>
+
+  </div>
+
+  <!-- Loading -->
+
+  @if (matchesLoading()) {
+
+    <p class="match-status-text">
+
+      Loading your matches...
+
+    </p>
+
+  }
+
+  <!-- Error -->
+
+  @else if (matchesError()) {
+
+    <div class="match-empty">
+
+      <p>{{ matchesError() }}</p>
+
+      <button
+        class="retry-matches"
+        (click)="loadMatches()">
+
+        Try Again
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- No matches -->
+
+  @else if (recentMatches().length === 0) {
+
+    <div class="match-empty">
+
+      <div class="match-empty-heart">♥</div>
+
+      <p>No matches yet</p>
+
+      <a routerLink="/discover">
+
+        Start discovering →
+
+      </a>
+
+    </div>
+
+  }
+
+  <!-- Recent matches -->
+
+  @else {
+
+    <div class="recent-matches-list">
+
+      @for (match of recentMatches(); track match.matchId) {
+
+        <a
+          routerLink="/matches"
+          class="recent-match-item">
+
+          <div class="recent-avatar">
+
+            @if (match.profile.profileImage) {
+
+              <img
+                [src]="match.profile.profileImage"
+                [alt]="match.profile.fullName"
+                (error)="handleMatchImageError(match.matchId)">
+
+            } @else {
+
+              <div class="recent-placeholder">
+
+                {{ match.profile.fullName.charAt(0).toUpperCase() }}
+
+              </div>
+
+            }
+
+            <span class="recent-heart">♥</span>
+
+          </div>
+
+          <span class="recent-name">
+
+            {{ match.profile.fullName }}
+
+          </span>
+
+        </a>
+
+      }
+
+    </div>
+
+  }
+
+</section>
 
           </a>
 
@@ -248,7 +367,128 @@
         </div>
 
       </section>
+      <!-- Recently matched profiles -->
 
+<section class="recent-matches-card">
+
+  <div class="recent-header">
+
+    <h2 class="section-title">
+
+      Recent Matches
+
+    </h2>
+
+    <a routerLink="/matches">
+
+      View All →
+
+    </a>
+
+  </div>
+
+  <!-- Loading -->
+
+  @if (matchesLoading()) {
+
+    <p class="match-status-text">
+
+      Loading your matches...
+
+    </p>
+
+  }
+
+  <!-- Error -->
+
+  @else if (matchesError()) {
+
+    <div class="match-empty">
+
+      <p>{{ matchesError() }}</p>
+
+      <button
+        class="retry-matches"
+        (click)="loadMatches()">
+
+        Try Again
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- No matches -->
+
+  @else if (recentMatches().length === 0) {
+
+    <div class="match-empty">
+
+      <div class="match-empty-heart">♥</div>
+
+      <p>No matches yet</p>
+
+      <a routerLink="/discover">
+
+        Start discovering →
+
+      </a>
+
+    </div>
+
+  }
+
+  <!-- Recent matches -->
+
+  @else {
+
+    <div class="recent-matches-list">
+
+      @for (match of recentMatches(); track match.matchId) {
+
+        <a
+          routerLink="/matches"
+          class="recent-match-item">
+
+          <div class="recent-avatar">
+
+            @if (match.profile.profileImage) {
+
+              <img
+                [src]="match.profile.profileImage"
+                [alt]="match.profile.fullName"
+                (error)="handleMatchImageError(match.matchId)">
+
+            } @else {
+
+              <div class="recent-placeholder">
+
+                {{ match.profile.fullName.charAt(0).toUpperCase() }}
+
+              </div>
+
+            }
+
+            <span class="recent-heart">♥</span>
+
+          </div>
+
+          <span class="recent-name">
+
+            {{ match.profile.fullName }}
+
+          </span>
+
+        </a>
+
+      }
+
+    </div>
+
+  }
+
+</section>
       <!-- Interests -->
 
       <section class="interests-card">

@@ -1,10 +1,13 @@
 <div class="discover-page">
 
+  <!-- Navigation -->
+
   <header class="navbar">
 
     <button
       class="back-btn"
-      (click)="goHome()">
+      (click)="goHome()"
+      aria-label="Back to home">
       ←
     </button>
 
@@ -15,7 +18,8 @@
     <button
       class="refresh-btn"
       (click)="loadProfiles()"
-      [disabled]="loading()">
+      [disabled]="loading() || processing()"
+      aria-label="Refresh profiles">
       ↻
     </button>
 
@@ -24,9 +28,32 @@
   <main class="discover-content">
 
     <div class="page-heading">
+
       <h1>Discover</h1>
+
       <p>Find someone who shares your interests</p>
+
     </div>
+
+    <!-- Success notification -->
+
+    @if (actionMessage()) {
+
+      <div class="swipe-success" role="status">
+        {{ actionMessage() }}
+      </div>
+
+    }
+
+    <!-- Swipe error -->
+
+    @if (swipeError()) {
+
+      <div class="swipe-error" role="alert">
+        {{ swipeError() }}
+      </div>
+
+    }
 
     <!-- Loading -->
 
@@ -71,12 +98,14 @@
         <div class="profile-container">
 
           <div class="profile-counter">
+
             {{ remainingProfiles() }} profiles remaining
+
           </div>
 
           <div class="profile-card">
 
-            <!-- Profile image -->
+            <!-- Profile photograph -->
 
             <div class="profile-image">
 
@@ -89,7 +118,9 @@
               } @else {
 
                 <div class="default-avatar">
+
                   {{ user.fullName.charAt(0).toUpperCase() }}
+
                 </div>
 
               }
@@ -120,7 +151,7 @@
 
             </div>
 
-            <!-- Profile details -->
+            <!-- Profile information -->
 
             <div class="profile-info">
 
@@ -149,7 +180,9 @@
                     @for (interest of user.commonInterests; track $index) {
 
                       <span class="common-interest">
+
                         {{ interest }}
+
                       </span>
 
                     }
@@ -218,7 +251,9 @@
                         @for (interest of user.interests; track $index) {
 
                           <span class="interest-tag">
+
                             {{ interest }}
+
                           </span>
 
                         }
@@ -237,33 +272,41 @@
 
           </div>
 
-          <!-- Action buttons -->
+          <!-- Like and Pass buttons -->
 
           <div class="action-buttons">
 
             <button
-              class="action-btn undo-btn"
-              (click)="previousProfile()"
-              [disabled]="currentIndex() === 0"
-              aria-label="Previous profile">
-              ↶
-            </button>
-
-            <button
               class="action-btn skip-btn"
               (click)="skipProfile()"
-              aria-label="Skip profile">
+              [disabled]="processing()"
+              aria-label="Pass profile">
+
               ✕
+
             </button>
 
             <button
               class="action-btn like-btn"
-              disabled
-              aria-label="Like coming soon">
+              (click)="likeProfile()"
+              [disabled]="processing()"
+              aria-label="Like profile">
+
               ♥
+
             </button>
 
           </div>
+
+          @if (processing()) {
+
+            <p class="processing-text" role="status">
+
+              Saving your response...
+
+            </p>
+
+          }
 
         </div>
 
@@ -288,26 +331,26 @@
 
             <h2>You're all caught up!</h2>
 
-            <p>You have viewed all available profiles.</p>
-
-            <button
-              class="secondary-btn"
-              (click)="previousProfile()">
-              Previous Profile
-            </button>
+            <p>
+              You have viewed all available profiles.
+            </p>
 
           }
 
           <button
             class="primary-btn"
             (click)="loadProfiles()">
+
             Refresh Profiles
+
           </button>
 
           <button
             class="secondary-btn"
             (click)="goHome()">
+
             Back to Home
+
           </button>
 
         </div>
@@ -317,5 +360,74 @@
     }
 
   </main>
+
+  <!-- Mutual match popup -->
+
+  <dialog
+    #matchDialog
+    class="match-dialog"
+    aria-labelledby="match-title"
+    (close)="onDialogClosed()">
+
+    @if (matchedProfile(); as matchedUser) {
+
+      <div class="match-popup">
+
+        <div class="match-hearts">
+          ♥ ♥ ♥
+        </div>
+
+        <h2 id="match-title">
+          It's a Match!
+        </h2>
+
+        <div class="matched-avatar">
+
+          @if (matchedUser.profileImage) {
+
+            <img
+              [src]="matchedUser.profileImage"
+              [alt]="matchedUser.fullName">
+
+          } @else {
+
+            <div class="matched-placeholder">
+
+              {{ matchedUser.fullName.charAt(0).toUpperCase() }}
+
+            </div>
+
+          }
+
+        </div>
+
+        <h3>{{ matchedUser.fullName }}</h3>
+
+        <p>
+          You and {{ matchedUser.fullName }}
+          liked each other!
+        </p>
+
+        <button
+          class="view-matches-btn"
+          (click)="goToMatches()">
+
+          View Matches
+
+        </button>
+
+        <button
+          class="keep-discovering-btn"
+          (click)="closeMatchPopup()">
+
+          Keep Discovering
+
+        </button>
+
+      </div>
+
+    }
+
+  </dialog>
 
 </div>

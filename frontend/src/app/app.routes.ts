@@ -24,16 +24,23 @@ import { MatchesComponent }
 import { ChatsComponent }
   from './pages/chats/chats.component';
 
+import { ChatRoomComponent }
+  from './pages/chat-room/chat-room.component';
+
 import { SettingsComponent }
   from './pages/settings/settings.component';
 
 export const routes: Routes = [
+
+  // Default page
 
   {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full'
   },
+
+  // Authentication
 
   {
     path: 'login',
@@ -45,40 +52,63 @@ export const routes: Routes = [
     component: RegisterComponent
   },
 
+  // Dashboard
+
   {
     path: 'home',
     component: DashboardComponent
   },
+
+  // Discover
 
   {
     path: 'discover',
     component: DiscoverComponent
   },
 
+  // Matches
+
   {
     path: 'matches',
     component: MatchesComponent
   },
+
+  // Conversations
 
   {
     path: 'chats',
     component: ChatsComponent
   },
 
+  // Individual chat room
+
+  {
+    path: 'chat-room/:matchId',
+    component: ChatRoomComponent
+  },
+
+  // Profile
+
   {
     path: 'profile',
     component: HomeComponent
   },
+
+  // Edit profile
 
   {
     path: 'edit-profile',
     component: EditProfileComponent
   },
 
+  // Settings
+
   {
     path: 'settings',
     component: SettingsComponent
   },
+
+  // Invalid URLs
 
   {
     path: '**',

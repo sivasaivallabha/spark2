@@ -9,6 +9,15 @@ datasource db {
   provider = "postgresql"
 }
 
+// Swipe actions
+
+enum SwipeAction {
+  LIKE
+  PASS
+}
+
+// User profiles
+
 model Profile {
   id           String   @id @db.Uuid
   fullName     String   @db.VarChar(100)
@@ -32,5 +41,90 @@ model Profile {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Swipe relationships
+
+  sentSwipes     Swipe[] @relation("SentSwipes")
+  receivedSwipes Swipe[] @relation("ReceivedSwipes")
+
+  // Match relationships
+
+  matchesAsUserOne Match[] @relation("UserOneMatches")
+  matchesAsUserTwo Match[] @relation("UserTwoMatches")
+
+  // Message relationships
+
+  sentMessages Message[] @relation("SentMessages")
+
   @@map("profiles")
+}
+
+// Likes and passes
+
+model Swipe {
+  id         String      @id @default(uuid()) @db.Uuid
+  senderId   String      @db.Uuid
+  receiverId String      @db.Uuid
+  action     SwipeAction
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sender   Profile @relation("SentSwipes", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver Profile @relation("ReceivedSwipes", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, action])
+
+  @@map("swipes")
+}
+
+// Mutual matches
+
+model Match {
+  id        String  @id @default(uuid()) @db.Uuid
+  userOneId String  @db.Uuid
+  userTwoId String  @db.Uuid
+  isActive  Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userOne Profile @relation("UserOneMatches", fields: [userOneId], references: [id], onDelete: Cascade)
+  userTwo Profile @relation("UserTwoMatches", fields: [userTwoId], references: [id], onDelete: Cascade)
+
+  // Conversation messages
+
+  messages Message[]
+
+  @@unique([userOneId, userTwoId])
+  @@index([userOneId, isActive])
+  @@index([userTwoId, isActive])
+
+  @@map("matches")
+}
+
+// Private chat messages
+
+model Message {
+  id              String    @id @default(uuid()) @db.Uuid
+  matchId         String    @db.Uuid
+  senderId        String    @db.Uuid
+  clientMessageId String    @db.Uuid
+
+  content String @db.VarChar(2000)
+
+  readAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  match  Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  sender Profile @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, clientMessageId])
+
+  @@index([matchId, createdAt, id])
+  @@index([matchId, readAt, senderId])
+
+  @@map("messages")
 }

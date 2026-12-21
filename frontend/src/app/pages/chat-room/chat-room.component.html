@@ -1,0 +1,559 @@
+<div class="chat-room-page">
+
+  <!-- Chat header -->
+
+  <header class="chat-header">
+
+    <button
+      class="back-btn"
+      (click)="goBack()"
+      aria-label="Back to conversations">
+
+      <svg viewBox="0 0 24 24">
+
+        <path d="M19 12H5"></path>
+
+        <path d="M12 19L5 12L12 5"></path>
+
+      </svg>
+
+    </button>
+
+    @if (otherUser(); as user) {
+
+      <!-- Profile photo -->
+
+      <div class="header-avatar">
+
+        @if (user.profileImage && !imageFailed()) {
+
+          <img
+            [src]="user.profileImage"
+            [alt]="user.fullName"
+            (error)="imageFailed.set(true)">
+
+        } @else {
+
+          <div class="avatar-fallback">
+
+            {{ getInitials(user.fullName) }}
+
+          </div>
+
+        }
+
+      </div>
+
+      <!-- User details -->
+
+      <div class="header-details">
+
+        <h2>{{ user.fullName }}</h2>
+
+        <div class="connection-status">
+
+          <span
+            class="status-dot"
+            [class.connected]="connected()">
+          </span>
+
+          @if (connected()) {
+
+            <span>Connected</span>
+
+          } @else {
+
+            <span>Reconnecting...</span>
+
+          }
+
+        </div>
+
+      </div>
+
+    } @else {
+
+      <div class="header-details">
+
+        <h2>Messages</h2>
+
+      </div>
+
+    }
+
+    <!-- Spark logo -->
+
+    <div class="header-heart">
+
+      &hearts;
+
+    </div>
+
+  </header>
+
+  <!-- Loading screen -->
+
+  @if (loading()) {
+
+    <div class="loading-container">
+
+      <div class="loading-heart">
+
+        &hearts;
+
+      </div>
+
+      <p>Loading your conversation...</p>
+
+    </div>
+
+  }
+
+  <!-- Error screen -->
+
+  @if (!loading() && errorMessage()) {
+
+    <div class="error-container">
+
+      <div class="error-card">
+
+        <h2>Unable to open chat</h2>
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          class="primary-btn"
+          (click)="loadChatRoom()">
+
+          Try Again
+
+        </button>
+
+        <button
+          class="secondary-btn"
+          (click)="goBack()">
+
+          Back to Chats
+
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- Main conversation -->
+
+  @if (!loading() && !errorMessage()) {
+
+    <main
+      class="messages-container"
+      #messagesContainer
+      (scroll)="onMessagesScroll()">
+
+      <!-- Load previous messages -->
+
+      @if (hasMore()) {
+
+        <div class="older-messages">
+
+          <button
+            class="load-older-btn"
+            (click)="loadOlderMessages()"
+            [disabled]="loadingOlder()">
+
+            @if (loadingOlder()) {
+
+              Loading...
+
+            } @else {
+
+              Load older messages
+
+            }
+
+          </button>
+
+        </div>
+
+      }
+
+      <!-- Empty conversation -->
+
+      @if (messages().length === 0) {
+
+        <div class="empty-chat">
+
+          @if (otherUser(); as user) {
+
+            <div class="empty-avatar">
+
+              @if (
+                user.profileImage &&
+                !imageFailed()
+              ) {
+
+                <img
+                  [src]="user.profileImage"
+                  [alt]="user.fullName"
+                  (error)="imageFailed.set(true)">
+
+              } @else {
+
+                <div class="empty-avatar-fallback">
+
+                  {{ getInitials(user.fullName) }}
+
+                </div>
+
+              }
+
+              <span class="match-badge">
+
+                &hearts;
+
+              </span>
+
+            </div>
+
+            <h2>It's a match!</h2>
+
+            <p>
+              You and {{ user.fullName }}
+              liked each other.
+            </p>
+
+            <p class="empty-subtitle">
+              Start your conversation with a hello.
+            </p>
+
+            <!-- Conversation starters -->
+
+            <div class="conversation-starters">
+
+              <button
+                class="starter-btn"
+                (click)="messageText = 'Hey! How are you? 👋'">
+
+                Hey! How are you? 👋
+
+              </button>
+
+              <button
+                class="starter-btn"
+                (click)="messageText = 'Nice to meet you! 😊'">
+
+                Nice to meet you! 😊
+
+              </button>
+
+              <button
+                class="starter-btn"
+                (click)="messageText = 'How was your day?'">
+
+                How was your day?
+
+              </button>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+      <!-- Message history -->
+
+      @for (
+        message of messages();
+        track message.senderId + ':' + message.clientMessageId;
+        let i = $index
+      ) {
+
+        <!-- Date separator -->
+
+        @if (shouldShowDate(i)) {
+
+          <div class="date-separator">
+
+            <span>
+
+              {{ formatDate(message.createdAt) }}
+
+            </span>
+
+          </div>
+
+        }
+
+        <!-- Message row -->
+
+        <div
+          class="message-row"
+          [class.outgoing]="isMyMessage(message)"
+          [class.incoming]="!isMyMessage(message)">
+
+          <!-- Incoming user avatar -->
+
+          @if (!isMyMessage(message)) {
+
+            @if (otherUser(); as user) {
+
+              <div class="message-avatar">
+
+                @if (
+                  user.profileImage &&
+                  !imageFailed()
+                ) {
+
+                  <img
+                    [src]="user.profileImage"
+                    [alt]="user.fullName"
+                    (error)="imageFailed.set(true)">
+
+                } @else {
+
+                  <div class="message-avatar-fallback">
+
+                    {{ getInitials(user.fullName) }}
+
+                  </div>
+
+                }
+
+              </div>
+
+            }
+
+          }
+
+          <!-- Message bubble -->
+
+          <div class="message-wrapper">
+
+            <div
+              class="message-bubble"
+              [class.failed-message]="message.failed">
+
+              <!-- Message content -->
+
+              <p class="message-content">{{ message.content }}</p>
+
+              <!-- Time and read receipts -->
+
+              <div class="message-meta">
+
+                <span class="message-time">
+
+                  {{ formatTime(message.createdAt) }}
+
+                </span>
+
+                @if (isMyMessage(message)) {
+
+                  <!-- Sending -->
+
+                  @if (message.sending) {
+
+                    <span
+                      class="message-status sending-status"
+                      title="Sending">
+
+                      <svg viewBox="0 0 24 24">
+
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9">
+                        </circle>
+
+                        <path d="M12 7V12L15 15"></path>
+
+                      </svg>
+
+                    </span>
+
+                  }
+
+                  <!-- Failed -->
+
+                  @else if (message.failed) {
+
+                    <span
+                      class="message-status failed-status"
+                      title="Failed to send">
+
+                      !
+
+                    </span>
+
+                  }
+
+                  <!-- Read -->
+
+                  @else if (message.readAt) {
+
+                    <span
+                      class="message-status read-status"
+                      title="Read">
+
+                      <svg viewBox="0 0 24 24">
+
+                        <path d="M1 12L6 17L16 7"></path>
+
+                        <path d="M9 14L12 17L22 7"></path>
+
+                      </svg>
+
+                    </span>
+
+                  }
+
+                  <!-- Sent -->
+
+                  @else {
+
+                    <span
+                      class="message-status sent-status"
+                      title="Sent">
+
+                      <svg viewBox="0 0 24 24">
+
+                        <path d="M5 12L10 17L20 7"></path>
+
+                      </svg>
+
+                    </span>
+
+                  }
+
+                }
+
+              </div>
+
+            </div>
+
+            <!-- Retry failed messages -->
+
+            @if (message.failed) {
+
+              <button
+                class="retry-btn"
+                (click)="retryMessage(message)"
+                [disabled]="sending()">
+
+                Failed to send · Tap to retry
+
+              </button>
+
+            }
+
+          </div>
+
+        </div>
+
+      }
+
+    </main>
+
+    <!-- Temporary action error -->
+
+    @if (actionError()) {
+
+      <div class="action-error" role="alert">
+
+        <span>{{ actionError() }}</span>
+
+        <button
+          (click)="actionError.set('')"
+          aria-label="Dismiss error">
+
+          &times;
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- Message input section -->
+
+    <footer class="chat-footer">
+
+      <div class="input-container">
+
+        <!-- Message input -->
+
+        <div class="message-input-wrapper">
+
+          <textarea
+            class="message-input"
+            [(ngModel)]="messageText"
+            (keydown)="onKeyDown($event)"
+            placeholder="Type a message..."
+            aria-label="Type a message"
+            maxlength="2000"
+            rows="1"
+            spellcheck="true">
+          </textarea>
+
+          <!-- Character count -->
+
+          @if (messageText.length >= 1800) {
+
+            <span
+              class="character-count"
+              [class.limit-reached]="
+                messageText.length >= 2000
+              ">
+
+              {{ messageText.length }}/2000
+
+            </span>
+
+          }
+
+        </div>
+
+        <!-- Send button -->
+
+        <button
+          class="send-btn"
+          (click)="sendMessage()"
+          [disabled]="
+            !messageText.trim() ||
+            sending()
+          "
+          aria-label="Send message">
+
+          @if (sending()) {
+
+            <span class="send-spinner"></span>
+
+          } @else {
+
+            <svg viewBox="0 0 24 24">
+
+              <path
+                d="M22 2L11 13">
+              </path>
+
+              <path
+                d="M22 2L15 22L11 13L2 9L22 2Z">
+              </path>
+
+            </svg>
+
+          }
+
+        </button>
+
+      </div>
+
+    </footer>
+
+  }
+
+</div>

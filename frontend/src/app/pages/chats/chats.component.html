@@ -1,56 +1,364 @@
-<div class="feature-page">
+<div class="chats-page">
 
-  <header class="feature-header">
+  <!-- Header -->
 
-    <div class="brand">♥ Spark</div>
+  <header class="chats-header">
+
+    <div class="brand">
+      &hearts; Spark
+    </div>
+
+    <button
+      class="refresh-btn"
+      (click)="loadConversations()"
+      [disabled]="refreshing()"
+      aria-label="Refresh conversations">
+
+      <svg
+        viewBox="0 0 24 24"
+        [class.spinning]="refreshing()">
+
+        <path
+          d="M20 7V3M20 7H16M20 7
+          A9 9 0 1 0 21 13">
+        </path>
+
+      </svg>
+
+    </button>
 
   </header>
 
-  <main class="feature-content">
+  <main class="chats-content">
 
-    <h1>Messages</h1>
+    <!-- Page heading -->
 
-    <p class="subtitle">
-      Your conversations in one place
-    </p>
+    <section class="page-heading">
 
-    <div class="feature-card">
+      <div class="title-row">
 
-      <div class="icon-circle chat-icon">
+        <h1>Messages</h1>
 
-        <svg viewBox="0 0 24 24">
+        @if (totalUnread() > 0) {
 
-          <path
-            d="M21 11.5A9 9 0 0 1 8
-            19.5L3 21L4.5 16A9 9
-            0 1 1 21 11.5Z">
-          </path>
+          <span class="total-unread">
 
-          <path d="M8 10H16"></path>
+            {{ totalUnread() > 99
+              ? '99+'
+              : totalUnread() }}
 
-          <path d="M8 14H13"></path>
+          </span>
 
-        </svg>
+        }
 
       </div>
 
-      <span class="coming-badge purple-badge">
-        COMING SOON
-      </span>
+      <div class="subtitle-row">
 
-      <h2>Start a conversation</h2>
+        <p>Your conversations in one place</p>
 
-      <p>
-        Once you match with someone, you'll be
-        able to send messages and get to know
-        each other better.
-      </p>
+        <div class="connection-status">
 
-      <a routerLink="/discover" class="action-btn">
-        Find Someone →
-      </a>
+          <span
+            class="connection-dot"
+            [class.connected]="connected()">
+          </span>
 
-    </div>
+          {{ connected() ? 'Live' : 'Offline' }}
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Search bar -->
+
+    @if (conversations().length > 0) {
+
+      <div class="search-container">
+
+        <svg viewBox="0 0 24 24">
+
+          <circle
+            cx="11"
+            cy="11"
+            r="7">
+          </circle>
+
+          <path d="M16 16L21 21"></path>
+
+        </svg>
+
+        <input
+          type="search"
+          placeholder="Search conversations"
+          aria-label="Search conversations"
+          [value]="searchText()"
+          (input)="onSearch($event)">
+
+        @if (searchText()) {
+
+          <button
+            class="clear-btn"
+            (click)="clearSearch()"
+            aria-label="Clear search">
+
+            &times;
+
+          </button>
+
+        }
+
+      </div>
+
+    }
+
+    <!-- Loading skeleton -->
+
+    @if (loading()) {
+
+      <div class="conversation-list"
+           aria-label="Loading conversations"
+           aria-busy="true">
+
+        @for (item of [1, 2, 3, 4]; track item) {
+
+          <div class="skeleton-row">
+
+            <div class="skeleton-avatar"></div>
+
+            <div class="skeleton-content">
+
+              <div class="skeleton-name"></div>
+
+              <div class="skeleton-message"></div>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+    <!-- Error state -->
+
+    @if (!loading() && errorMessage()) {
+
+      <div class="error-card" role="alert">
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          class="primary-btn"
+          (click)="loadConversations()">
+
+          Try Again
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- Conversation list -->
+
+    @if (!loading() && filteredConversations().length > 0) {
+
+      <div class="list-heading">
+
+        <h2>All chats</h2>
+
+        <span>
+          {{ filteredConversations().length }}
+        </span>
+
+      </div>
+
+      <div class="conversation-list">
+
+        @for (
+          conversation of filteredConversations();
+          track conversation.matchId
+        ) {
+
+          <button
+            type="button"
+            class="conversation-item"
+            [class.unread]="conversation.unreadCount > 0"
+            (click)="openChat(conversation)">
+
+            <!-- Profile photo -->
+
+            <div class="avatar-container">
+
+              @if (
+                conversation.profile.profileImage &&
+                !failedImages().has(
+                  conversation.profile.profileImage!
+                )
+              ) {
+
+                <img
+                  class="profile-image"
+                  [src]="conversation.profile.profileImage"
+                  [alt]="conversation.profile.fullName"
+                  (error)="onImageError(
+                    conversation.profile.profileImage!
+                  )">
+
+              } @else {
+
+                <div class="default-avatar">
+
+                  {{ getInitials(
+                    conversation.profile.fullName
+                  ) }}
+
+                </div>
+
+              }
+
+              <span class="match-heart">
+                &hearts;
+              </span>
+
+            </div>
+
+            <!-- Conversation details -->
+
+            <div class="conversation-details">
+
+              <div class="conversation-top">
+
+                <h3 class="user-name">
+
+                  {{ conversation.profile.fullName }}
+
+                </h3>
+
+                <span class="message-time">
+
+                  {{ formatMessageTime(
+                    conversation.lastActivity
+                  ) }}
+
+                </span>
+
+              </div>
+
+              <div class="conversation-bottom">
+
+                <p class="message-preview">
+
+                  {{ getMessagePreview(conversation) }}
+
+                </p>
+
+                @if (conversation.unreadCount > 0) {
+
+                  <span class="unread-badge">
+
+                    {{ conversation.unreadCount > 99
+                      ? '99+'
+                      : conversation.unreadCount }}
+
+                  </span>
+
+                }
+
+              </div>
+
+            </div>
+
+          </button>
+
+        }
+
+      </div>
+
+    }
+
+    
+    <!-- No search results -->
+
+    @if (
+      !loading() &&
+      conversations().length > 0 &&
+      filteredConversations().length === 0
+    ) {
+
+      <div class="empty-card">
+
+        <div class="empty-icon">
+          &#128269;
+        </div>
+
+        <h2>No conversations found</h2>
+
+        <p>Try searching with another name.</p>
+
+        <button
+          class="primary-btn"
+          (click)="clearSearch()">
+
+          Clear Search
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- Empty conversations -->
+
+    @if (
+      !loading() &&
+      !errorMessage() &&
+      conversations().length === 0
+    ) {
+
+      <div class="empty-card">
+
+        <div class="empty-icon">
+
+          <svg viewBox="0 0 24 24">
+
+            <path
+              d="M21 11.5A9 9 0 0 1 8
+              19.5L3 21L4.5 16A9 9
+              0 1 1 21 11.5Z">
+            </path>
+
+            <path d="M8 10H16"></path>
+
+            <path d="M8 14H13"></path>
+
+          </svg>
+
+        </div>
+
+        <h2>No conversations yet</h2>
+
+        <p>
+          Discover people, make a match and
+          start your first conversation.
+        </p>
+
+        <a
+          routerLink="/discover"
+          class="primary-btn">
+
+          Discover People &rarr;
+
+        </a>
+
+      </div>
+
+    }
 
   </main>
 

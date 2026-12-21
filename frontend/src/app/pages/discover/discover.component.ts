@@ -3,7 +3,9 @@ import {
   OnInit,
   inject,
   signal,
-  computed
+  computed,
+  ElementRef,
+  ViewChild
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -14,6 +16,10 @@ import {
   DiscoverProfile,
   ProfileService
 } from '../../services/profile.service';
+
+import {
+  SwipeService
+} from '../../services/swipe.service';
 
 @Component({
   selector: 'app-discover',
@@ -26,26 +32,41 @@ export class DiscoverComponent implements OnInit {
 
   private profileService = inject(ProfileService);
 
+  private swipeService = inject(SwipeService);
+
   private router = inject(Router);
+
+  @ViewChild('matchDialog')
+  matchDialog!: ElementRef<HTMLDialogElement>;
 
   profiles = signal<DiscoverProfile[]>([]);
 
   currentIndex = signal(0);
 
-  loading = signal(true);
+  loading = signal(false);
 
   errorMessage = signal('');
 
   showDetails = signal(false);
 
+  processing = signal(false);
+
+  actionMessage = signal('');
+
+  swipeError = signal('');
+
+  matchedProfile = signal<DiscoverProfile | null>(null);
+
   // Currently displayed profile
+
   currentProfile = computed(() => {
 
     return this.profiles()[this.currentIndex()] ?? null;
 
   });
 
-  // Number of remaining profiles
+  // Remaining profiles
+
   remainingProfiles = computed(() => {
 
     return Math.max(
@@ -61,11 +82,18 @@ export class DiscoverComponent implements OnInit {
 
   }
 
-  // Retrieve matching profiles from backend
+  // Retrieve available profiles
+
   async loadProfiles(): Promise<void> {
+
+    if (this.loading() || this.processing()) {
+      return;
+    }
 
     this.loading.set(true);
     this.errorMessage.set('');
+    this.actionMessage.set('');
+    this.swipeError.set('');
     this.currentIndex.set(0);
     this.showDetails.set(false);
     this.profiles.set([]);
@@ -120,40 +148,199 @@ export class DiscoverComponent implements OnInit {
 
   }
 
-  // Skip the current profile
-  skipProfile(): void {
+  // Like current profile
 
-    if (!this.currentProfile()) {
+  async likeProfile(): Promise<void> {
+
+    await this.processSwipe('LIKE');
+
+  }
+
+  // Pass current profile
+
+  async skipProfile(): Promise<void> {
+
+    await this.processSwipe('PASS');
+
+  }
+
+  // Process Like and Pass actions
+
+  private async processSwipe(
+    action: 'LIKE' | 'PASS'
+  ): Promise<void> {
+
+    const user = this.currentProfile();
+
+    if (
+      !user ||
+      this.processing() ||
+      this.loading() ||
+      this.matchedProfile()
+    ) {
       return;
     }
 
-    this.currentIndex.update(index => index + 1);
+    this.processing.set(true);
+    this.actionMessage.set('');
+    this.swipeError.set('');
+
+    try {
+
+      const response = action === 'LIKE'
+
+        ? await this.swipeService.likeProfile(
+            user.id
+          )
+
+        : await this.swipeService.passProfile(
+            user.id
+          );
+
+      if (!response.success) {
+
+        this.swipeError.set(
+          response.message || 'Unable to save your action.'
+        );
+
+        return;
+
+      }
+
+      // Advance only after a successful API response
+
+      this.nextProfile();
+
+      // Mutual match detected
+
+      if (response.isMatch) {
+
+        this.matchedProfile.set(user);
+
+        this.matchDialog.nativeElement.showModal();
+
+        return;
+
+      }
+
+      // Normal Like or Pass
+
+      if (action === 'LIKE') {
+
+        this.actionMessage.set(
+          `You liked ${user.fullName} ♥`
+        );
+
+      } else {
+
+        this.actionMessage.set(
+          'Profile passed'
+        );
+
+      }
+
+    } catch (error: unknown) {
+
+      if (error instanceof HttpErrorResponse) {
+
+        if (error.status === 401) {
+
+          await this.router.navigate(['/login']);
+
+          return;
+
+        }
+
+        // Profile already swiped or unavailable
+
+        if (
+          error.status === 409 ||
+          error.status === 404
+        ) {
+
+          this.nextProfile();
+
+          this.actionMessage.set(
+            'This profile is no longer available.'
+          );
+
+          return;
+
+        }
+
+        this.swipeError.set(
+          error.error?.message ||
+          'Unable to save your action. Please try again.'
+        );
+
+      } else {
+
+        this.swipeError.set(
+          'Something went wrong. Please try again.'
+        );
+
+      }
+
+    } finally {
+
+      this.processing.set(false);
+
+    }
+
+  }
+
+  // Move to next profile
+
+  private nextProfile(): void {
+
+    this.currentIndex.update(
+      index => index + 1
+    );
 
     this.showDetails.set(false);
 
   }
 
-  // Display previous profile
-  previousProfile(): void {
+  // Close match popup
 
-    if (this.currentIndex() > 0) {
+  closeMatchPopup(): void {
 
-      this.currentIndex.update(index => index - 1);
+    this.matchDialog.nativeElement.close();
 
-      this.showDetails.set(false);
-
-    }
+    this.matchedProfile.set(null);
 
   }
 
-  // Expand or collapse profile details
+  // Handle native dialog closing
+
+  onDialogClosed(): void {
+
+    this.matchedProfile.set(null);
+
+  }
+
+  // Navigate to Matches page
+
+  async goToMatches(): Promise<void> {
+
+    this.closeMatchPopup();
+
+    await this.router.navigate(['/matches']);
+
+  }
+
+  // Expand profile details
+
   toggleDetails(): void {
 
-    this.showDetails.update(value => !value);
+    this.showDetails.update(
+      value => !value
+    );
 
   }
 
-  // Navigate to home page
+  // Navigate to dashboard
+
   async goHome(): Promise<void> {
 
     await this.router.navigate(['/home']);

@@ -615,3 +615,245 @@ button:focus-visible {
   }
 
 }
+/* Swipe success notification */
+
+.swipe-success {
+  background: #e5f9ee;
+  color: #167647;
+  border: 1px solid #b6edcf;
+  padding: 13px 16px;
+  text-align: center;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  animation: fadeIn 0.3s ease;
+}
+
+/* Swipe failure notification */
+
+.swipe-error {
+  background: #fff0f0;
+  color: #c62828;
+  border: 1px solid #ffd0d0;
+  padding: 13px 16px;
+  text-align: center;
+  border-radius: 14px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+/* Action processing */
+
+.processing-text {
+  text-align: center;
+  font-size: 14px;
+  color: #77758b;
+  margin-top: 12px;
+}
+
+.action-buttons {
+  gap: 45px;
+}
+
+.action-btn:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
+
+.like-btn:not(:disabled) {
+  opacity: 1;
+  box-shadow: 0 8px 22px
+    rgba(255, 65, 108, 0.32);
+}
+
+.like-btn:hover:not(:disabled) {
+  transform: scale(1.12);
+}
+
+/* Match dialog */
+
+.match-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: calc(100% - 40px);
+  max-width: 400px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: transparent;
+  border: none;
+  border-radius: 30px;
+  outline: none;
+}
+
+.match-dialog::backdrop {
+  background: rgba(28, 12, 39, 0.75);
+  backdrop-filter: blur(7px);
+}
+
+/* Match popup */
+
+.match-popup {
+  background: linear-gradient(
+    155deg,
+    #db195e,
+    #bd308a,
+    #8034c6
+  );
+  border-radius: 30px;
+  text-align: center;
+  padding: 35px 25px;
+  color: white;
+  animation: matchAppear 0.5s ease;
+}
+
+.match-hearts {
+  font-size: 25px;
+  letter-spacing: 8px;
+  margin-bottom: 12px;
+  color: #ffd3e5;
+  animation: matchHeartbeat 1.3s infinite;
+}
+
+.match-popup h2 {
+  font-size: 36px;
+  font-weight: 800;
+  margin-bottom: 25px;
+  letter-spacing: -1px;
+}
+
+/* Matched profile photograph */
+
+.matched-avatar {
+  width: 145px;
+  height: 145px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  border: 5px solid white;
+  overflow: hidden;
+  background: #ffe5ef;
+  box-shadow: 0 10px 30px
+    rgba(0, 0, 0, 0.2);
+}
+
+.matched-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.matched-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 55px;
+  font-weight: 800;
+  color: #e5326e;
+}
+
+.match-popup h3 {
+  font-size: 23px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+
+.match-popup p {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 25px;
+  overflow-wrap: anywhere;
+}
+
+/* Match popup buttons */
+
+.view-matches-btn {
+  width: 100%;
+  min-height: 50px;
+  background: white;
+  color: #ce2462;
+  border: none;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.keep-discovering-btn {
+  width: 100%;
+  min-height: 50px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 16px;
+}
+
+.view-matches-btn:hover {
+  transform: translateY(-2px);
+}
+
+.keep-discovering-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Match animations */
+
+@keyframes matchAppear {
+
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+}
+
+@keyframes matchHeartbeat {
+
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.18);
+  }
+
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 380px) {
+
+  .match-popup {
+    padding: 28px 18px;
+  }
+
+  .match-popup h2 {
+    font-size: 30px;
+  }
+
+  .matched-avatar {
+    width: 120px;
+    height: 120px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .match-popup,
+  .match-hearts,
+  .swipe-success {
+    animation: none;
+  }
+
+}
