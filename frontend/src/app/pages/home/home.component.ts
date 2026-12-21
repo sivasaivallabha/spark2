@@ -105,6 +105,14 @@ export class HomeComponent implements OnInit {
     }
   }
 
+
+  // Navigate to Edit Profile page
+
+  editProfile(): void {
+
+    this.router.navigate(['/edit-profile']);
+
+  }
   // Logout user
   async logout(): Promise<void> {
 
@@ -124,4 +132,11 @@ export class HomeComponent implements OnInit {
 
     }
   }
+  // Navigate to discovery page
+
+openDiscover(): void {
+
+  this.router.navigate(['/discover']);
+
+}
 }

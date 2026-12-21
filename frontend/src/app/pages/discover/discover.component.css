@@ -1,0 +1,617 @@
+/* Global component styles */
+
+:host {
+  display: block;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: #25243a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Main page */
+
+.discover-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(
+    160deg,
+    #fff5f8,
+    #f5f3ff
+  );
+  padding-bottom: calc(
+    35px + env(safe-area-inset-bottom)
+  );
+}
+
+/* Navigation bar */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+  padding-top: calc(
+    15px + env(safe-area-inset-top)
+  );
+  background: white;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-size: 28px;
+  font-weight: 800;
+  color: #f43f72;
+  letter-spacing: -1px;
+}
+
+.back-btn,
+.refresh-btn {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: #fff0f5;
+  color: #e83269;
+  font-size: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-btn:hover,
+.refresh-btn:hover:not(:disabled) {
+  background: #ffdce8;
+  transform: scale(1.08);
+}
+
+/* Main content */
+
+.discover-content {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Page heading */
+
+.page-heading {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.page-heading h1 {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: #25243a;
+}
+
+.page-heading p {
+  font-size: 14px;
+  color: #77758b;
+  margin: 0;
+}
+
+/* Profile container */
+
+.profile-container {
+  animation: fadeIn 0.4s ease;
+}
+
+.profile-counter {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 500;
+  color: #77758b;
+  margin-bottom: 10px;
+}
+
+/* Profile card */
+
+.profile-card {
+  background: white;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: 0 12px 35px
+    rgba(86, 42, 79, 0.12);
+}
+
+/* Profile photograph */
+
+.profile-image {
+  width: 100%;
+  height: 420px;
+  position: relative;
+  overflow: hidden;
+  background: #fce7f3;
+}
+
+.profile-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* Default profile avatar */
+
+.default-avatar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    #ff7199,
+    #a855f7
+  );
+  color: white;
+  font-size: 110px;
+  font-weight: 700;
+}
+
+/* Profile photo overlay */
+
+.image-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 80px 24px 24px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(0, 0, 0, 0.82)
+  );
+  color: white;
+}
+
+.image-overlay h2 {
+  margin: 0 0 10px;
+  font-size: 29px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.image-overlay p {
+  margin: 6px 0;
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.location,
+.occupation {
+  color: #ffffff;
+}
+
+/* Profile information */
+
+.profile-info {
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+
+.profile-info h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.bio-section {
+  margin-bottom: 20px;
+}
+
+.bio-section p {
+  margin: 0;
+  color: #646276;
+  line-height: 1.7;
+  font-size: 15px;
+  white-space: pre-line;
+}
+
+/* Common interests */
+
+.common-section {
+  margin-bottom: 18px;
+}
+
+.common-section h3 {
+  color: #e83269;
+}
+
+.interest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.common-interest {
+  display: inline-block;
+  background: #ffe4ed;
+  color: #c52257;
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #ffc5d8;
+  overflow-wrap: anywhere;
+}
+
+/* General interests */
+
+.interest-tag {
+  background: #f1edff;
+  color: #7042c1;
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* View profile button */
+
+.details-btn {
+  width: 100%;
+  border: none;
+  background: #fff1f5;
+  color: #d92661;
+  padding: 13px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.details-btn:hover {
+  background: #ffe0eb;
+}
+
+/* Additional details */
+
+.additional-details {
+  margin-top: 20px;
+  border-top: 1px solid #eeeeee;
+  animation: fadeIn 0.3s ease;
+}
+
+.detail-item {
+  padding: 15px 0;
+  border-bottom: 1px solid #f1f1f1;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-item h4 {
+  margin: 0 0 7px;
+  font-size: 15px;
+  color: #29263c;
+}
+
+.detail-item p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #77758b;
+}
+
+/* Action buttons */
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 25px;
+  padding-bottom: 10px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 6px 20px
+    rgba(0, 0, 0, 0.12);
+}
+
+.action-btn:hover:not(:disabled) {
+  transform: translateY(-5px) scale(1.08);
+}
+
+.action-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+/* Previous profile button */
+
+.undo-btn {
+  width: 56px;
+  height: 56px;
+  color: #f5a623;
+  font-size: 31px;
+  font-weight: 700;
+}
+
+/* Skip button */
+
+.skip-btn {
+  width: 72px;
+  height: 72px;
+  color: #ff4757;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.skip-btn:hover {
+  background: #ff4757;
+  color: white;
+}
+
+/* Like button */
+
+.like-btn {
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(
+    135deg,
+    #ff416c,
+    #ff6b91
+  );
+  color: white;
+  font-size: 36px;
+}
+
+.like-btn:hover:not(:disabled) {
+  box-shadow: 0 8px 25px
+    rgba(255, 65, 108, 0.4);
+}
+
+/* Loading, error and empty states */
+
+.loading-container,
+.error-container,
+.empty-container {
+  text-align: center;
+  padding: 45px 25px;
+  margin-top: 35px;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 8px 30px
+    rgba(0, 0, 0, 0.06);
+}
+
+.loading-container h3 {
+  font-size: 17px;
+  color: #77758b;
+}
+
+.loading-heart {
+  font-size: 65px;
+  color: #f43f72;
+  animation: heartbeat 1.2s infinite;
+}
+
+.empty-icon {
+  font-size: 75px;
+  color: #f43f72;
+}
+
+.empty-container h2,
+.error-container h2 {
+  margin: 15px 0;
+  font-size: 23px;
+  color: #25243a;
+}
+
+.empty-container p,
+.error-container p {
+  color: #77758b;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.error-container h2 {
+  color: #dc2626;
+}
+
+/* Primary buttons */
+
+.primary-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(
+    135deg,
+    #ff416c,
+    #ed367b
+  );
+  color: white;
+  border: none;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px
+    rgba(244, 63, 114, 0.3);
+}
+
+/* Secondary buttons */
+
+.secondary-btn {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #f43f72;
+  background: white;
+  color: #d92661;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.secondary-btn:hover {
+  background: #fff0f5;
+}
+
+/* Animations */
+
+@keyframes fadeIn {
+
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}
+
+@keyframes heartbeat {
+
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.2);
+  }
+
+}
+
+/* Mobile responsive design */
+
+@media (max-width: 480px) {
+
+  .navbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .logo {
+    font-size: 25px;
+  }
+
+  .discover-content {
+    padding: 15px;
+  }
+
+  .page-heading h1 {
+    font-size: 26px;
+  }
+
+  .page-heading p {
+    font-size: 13px;
+  }
+
+  .profile-image {
+    height: clamp(300px, 95vw, 410px);
+  }
+
+  .profile-card {
+    border-radius: 23px;
+  }
+
+  .profile-info {
+    padding: 18px;
+  }
+
+  .image-overlay {
+    padding: 65px 20px 20px;
+  }
+
+  .image-overlay h2 {
+    font-size: 25px;
+  }
+
+  .action-buttons {
+    gap: 24px;
+  }
+
+  .skip-btn,
+  .like-btn {
+    width: 66px;
+    height: 66px;
+  }
+
+  .undo-btn {
+    width: 50px;
+    height: 50px;
+  }
+
+}
+
+/* Small mobile devices */
+
+@media (max-width: 360px) {
+
+  .discover-content {
+    padding: 12px;
+  }
+
+  .profile-image {
+    height: 300px;
+  }
+
+  .action-buttons {
+    gap: 18px;
+  }
+
+  .skip-btn,
+  .like-btn {
+    width: 60px;
+    height: 60px;
+  }
+
+  .image-overlay h2 {
+    font-size: 22px;
+  }
+
+}
+
+/* Accessibility */
+
+button:focus-visible {
+  outline: 3px solid #9333ea;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  * {
+    animation: none;
+    transition: none;
+  }
+
+}

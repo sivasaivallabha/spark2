@@ -1,0 +1,342 @@
+<div class="dashboard">
+
+  <!-- Top navigation -->
+
+  <header class="topbar">
+
+    <div class="brand">
+      <span class="brand-heart">♥</span>
+      Spark
+    </div>
+
+    <a
+      routerLink="/settings"
+      class="settings-btn"
+      aria-label="Settings">
+
+      <svg viewBox="0 0 24 24">
+
+        <circle cx="12" cy="12" r="3"></circle>
+
+        <path
+          d="M12 2V5M12 19V22M2 12H5M19 12H22
+          M5 5L7 7M17 17L19 19
+          M5 19L7 17M17 7L19 5">
+        </path>
+
+        <circle cx="12" cy="12" r="7"></circle>
+
+      </svg>
+
+    </a>
+
+  </header>
+
+  <!-- Loading -->
+
+  @if (loading()) {
+
+    <div class="loading-state">
+
+      <div class="loading-heart">♥</div>
+
+      <p>Getting things ready for you...</p>
+
+    </div>
+
+  }
+
+  <!-- Error -->
+
+  @if (errorMessage()) {
+
+    <div class="error-state">
+
+      <p>{{ errorMessage() }}</p>
+
+      <button (click)="loadDashboard()">
+        Try Again
+      </button>
+
+    </div>
+
+  }
+
+  <!-- Dashboard content -->
+
+  @if (profile(); as user) {
+
+    <main class="dashboard-content">
+
+      <!-- Welcome section -->
+
+      <section class="welcome-section">
+
+        <div class="welcome-text">
+
+          <p>{{ greeting }},</p>
+
+          <h1>{{ firstName() }} 👋</h1>
+
+          <span>Ready to meet someone new?</span>
+
+        </div>
+
+        <a routerLink="/profile" class="avatar-wrapper">
+
+          @if (user.profileImage) {
+
+            <img
+              [src]="user.profileImage"
+              [alt]="user.fullName">
+
+          } @else {
+
+            <div class="avatar-placeholder">
+
+              {{ user.fullName.charAt(0).toUpperCase() }}
+
+            </div>
+
+          }
+
+        </a>
+
+      </section>
+
+      <!-- Discover banner -->
+
+      <section class="discover-banner">
+
+        <div class="banner-decoration">♥</div>
+
+        <div class="banner-content">
+
+          <div class="banner-label">
+            SPARK CONNECT
+          </div>
+
+          <h2>
+            Find your<br>
+            next connection.
+          </h2>
+
+          <p>
+            Meet people who share your interests.
+          </p>
+
+          <a routerLink="/discover" class="discover-btn">
+
+            Start discovering
+
+            <span>→</span>
+
+          </a>
+
+        </div>
+
+      </section>
+
+      <!-- Profile completion -->
+
+      <section class="completion-card">
+
+        <div class="completion-header">
+
+          <h3>Profile completion</h3>
+
+          <span>{{ profileProgress() }}%</span>
+
+        </div>
+
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-label="Profile completion"
+          [attr.aria-valuenow]="profileProgress()"
+          aria-valuemin="0"
+          aria-valuemax="100">
+
+          <div
+            class="progress-fill"
+            [style.width.%]="profileProgress()">
+          </div>
+
+        </div>
+
+        @if (profileProgress() === 100) {
+
+          <p class="completed-text">
+            ✓ Your profile is complete!
+          </p>
+
+        } @else {
+
+          <p>
+            Complete your profile to help others
+            get to know you.
+          </p>
+
+        }
+
+        <a routerLink="/edit-profile" class="edit-link">
+
+          Edit profile →
+
+        </a>
+
+      </section>
+
+      <!-- Quick access -->
+
+      <section class="quick-section">
+
+        <h2 class="section-title">Quick access</h2>
+
+        <div class="quick-grid">
+
+          <a
+            routerLink="/matches"
+            class="quick-card matches-card">
+
+            <div class="quick-icon pink-icon">
+
+              <svg viewBox="0 0 24 24">
+
+                <path
+                  d="M20.8 4.6A5.5 5.5 0 0 0 13
+                  4.6L12 5.7L10.9 4.6A5.5 5.5
+                  0 0 0 3.1 12.4L12 21L20.8
+                  12.4A5.5 5.5 0 0 0 20.8 4.6Z">
+                </path>
+
+              </svg>
+
+            </div>
+
+            <h3>Matches</h3>
+
+            <p>Coming soon</p>
+
+          </a>
+
+          <a
+            routerLink="/chats"
+            class="quick-card chats-card">
+
+            <div class="quick-icon purple-icon">
+
+              <svg viewBox="0 0 24 24">
+
+                <path
+                  d="M21 11.5A9 9 0 0 1 8 19.5L3
+                  21L4.5 16A9 9 0 1 1 21 11.5Z">
+                </path>
+
+                <path d="M8 10H16M8 14H13"></path>
+
+              </svg>
+
+            </div>
+
+            <h3>Messages</h3>
+
+            <p>Coming soon</p>
+
+          </a>
+
+        </div>
+
+      </section>
+
+      <!-- Interests -->
+
+      <section class="interests-card">
+
+        <div class="interests-header">
+
+          <h2 class="section-title">Your interests</h2>
+
+          <a routerLink="/edit-profile">Edit</a>
+
+        </div>
+
+        <div class="interest-list">
+
+          @for (interest of user.interests; track $index) {
+
+            <span class="interest-chip">
+              {{ interest }}
+            </span>
+
+          } @empty {
+
+            <p>Add your favourite interests.</p>
+
+          }
+
+        </div>
+
+      </section>
+
+      <!-- Dating preferences -->
+
+      <section class="preferences-card">
+
+        <h2 class="section-title">
+          Dating preferences
+        </h2>
+
+        <div class="preference-row">
+
+          <span>Looking for</span>
+
+          <strong>
+            {{ user.lookingFor || 'Not selected' }}
+          </strong>
+
+        </div>
+
+        <div class="preference-row">
+
+          <span>Interested in</span>
+
+          <strong>
+            {{ user.interestedIn || 'Not selected' }}
+          </strong>
+
+        </div>
+
+        <div class="preference-row">
+
+          <span>Age preference</span>
+
+          <strong>
+            {{ user.minAge }} - {{ user.maxAge }} years
+          </strong>
+
+        </div>
+
+        <div class="preference-row">
+
+          <span>Location</span>
+
+          <strong>
+            {{ user.city || 'Not provided' }}
+          </strong>
+
+        </div>
+
+        <a routerLink="/edit-profile" class="edit-link">
+
+          Update preferences →
+
+        </a>
+
+      </section>
+
+    </main>
+
+  }
+
+</div>

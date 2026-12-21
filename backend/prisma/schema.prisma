@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
@@ -15,17 +10,27 @@ datasource db {
 }
 
 model Profile {
-  id          String   @id @db.Uuid
-  fullName    String   @db.VarChar(100)
-  username    String   @unique @db.VarChar(50)
-  dateOfBirth DateTime @db.Date
-  gender      String   @db.VarChar(30)
-  bio         String?  @db.Text
-  city        String?  @db.VarChar(100)
+  id           String   @id @db.Uuid
+  fullName     String   @db.VarChar(100)
+  username     String   @unique @db.VarChar(50)
+  dateOfBirth  DateTime @db.Date
+  gender       String   @db.VarChar(30)
+  bio          String?  @db.Text
+  city         String?  @db.VarChar(100)
   profileImage String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  interests        String[] @default([])
+  occupation       String?  @db.VarChar(100)
+  education        String?  @db.VarChar(100)
+  lookingFor       String?  @db.VarChar(50)
+  interestedIn     String?  @db.VarChar(50)
+  minAge           Int      @default(18)
+  maxAge           Int      @default(60)
+  profileCompleted Boolean  @default(false)
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("profiles")
 }

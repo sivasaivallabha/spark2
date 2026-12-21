@@ -1,0 +1,147 @@
+:host {
+  display: block;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+
+  padding: 10px 8px;
+  padding-bottom: calc(
+    10px + env(safe-area-inset-bottom, 0px)
+  );
+
+  background: #ffffff;
+
+  border-top: 1px solid #f2eaf0;
+  border-radius: 24px 24px 0 0;
+
+  box-shadow: 0 -5px 25px
+    rgba(55, 24, 49, 0.08);
+
+  z-index: 1000;
+}
+
+.nav-item {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  position: relative;
+
+  color: #777788;
+  text-decoration: none;
+
+  border-radius: 16px;
+
+  transition: all 0.25s ease;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-item svg {
+  width: 25px;
+  height: 25px;
+
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  transition: transform 0.25s ease;
+}
+
+.nav-item span {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Selected navigation item */
+
+.nav-item.active {
+  color: #e83068;
+  background: #fff0f5;
+}
+
+.nav-item.active svg {
+  transform: translateY(-2px);
+  stroke-width: 2.2;
+}
+
+.nav-item.active span {
+  font-weight: 700;
+}
+
+/* Hover effects */
+
+.nav-item:hover {
+  color: #e83068;
+}
+
+.nav-item:active {
+  transform: scale(0.92);
+}
+
+.nav-item:focus-visible {
+  outline: 2px solid #e83068;
+  outline-offset: 2px;
+}
+
+/* Small mobile devices */
+
+@media (max-width: 360px) {
+
+  .nav-item span {
+    font-size: 10px;
+  }
+
+  .nav-item svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .bottom-nav {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+}
+
+/* Desktop */
+
+@media (min-width: 768px) {
+
+  .bottom-nav {
+    bottom: 16px;
+    border-radius: 25px;
+    border: 1px solid #f1e8ed;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .nav-item,
+  .nav-item svg {
+    transition: none;
+  }
+
+}

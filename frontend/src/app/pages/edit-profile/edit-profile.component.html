@@ -1,0 +1,525 @@
+<div class="edit-page">
+
+    <!-- Navigation -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            &#9829; Spark
+        </div>
+
+        <button type="button" class="back-btn" [disabled]="saving()" (click)="cancel()">
+
+            &#8592; Back to Profile
+
+        </button>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- Loading -->
+
+        @if (loading()) {
+
+        <div class="loading">
+
+            <div class="spinner"></div>
+
+            <p>Loading your profile...</p>
+
+        </div>
+
+        } @else if (!profileLoaded) {
+
+        <div class="error-message" role="alert">
+
+            <p>{{ errorMessage() }}</p>
+
+            <button type="button" class="save-btn" (click)="loadProfile()">
+
+                Try Again
+
+            </button>
+
+        </div>
+
+        } @else {
+
+        <form (ngSubmit)="saveProfile()">
+
+            <!-- Profile header -->
+
+            <section class="profile-header">
+
+                <div class="cover"></div>
+
+                <div class="profile-summary">
+
+                    <!-- Profile picture section -->
+
+                    <div class="photo-container">
+
+                        <div class="avatar">
+
+                            @if (imagePreview || profileImage) {
+
+                            <img [src]="imagePreview || profileImage" alt="Profile picture">
+
+                            } @else {
+
+                            {{ profile.fullName.charAt(0).toUpperCase() }}
+
+                            }
+
+                        </div>
+
+
+                        <!-- Hidden image input -->
+
+                        <input type="file" #photoInput accept="image/jpeg,image/png,image/webp" hidden
+                            [disabled]="uploading() || removing() || saving()" (change)="onImageSelected($event)">
+
+
+                        <!-- Camera button -->
+
+                        <button type="button" class="camera-btn" aria-label="Select profile picture"
+                            [disabled]="uploading() || removing() || saving()" (click)="photoInput.click()">
+
+                            <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <path
+                                    d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z">
+                                </path>
+
+                                <circle cx="12" cy="13" r="4"></circle>
+
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- Image upload actions -->
+
+                    <div class="photo-actions">
+
+                        @if (selectedFile) {
+
+                        <button type="button" class="upload-photo-btn" [disabled]="uploading() || saving()"
+                            (click)="uploadPhoto()">
+
+                            {{ uploading() ? 'Uploading...' : 'Upload Photo' }}
+
+                        </button>
+
+                        <button type="button" class="cancel-photo-btn" [disabled]="uploading()"
+                            (click)="cancelImageSelection()">
+
+                            Cancel
+
+                        </button>
+
+                        } @else {
+
+                        <button type="button" class="change-photo-btn"
+                            [disabled]="uploading() || removing() || saving()" (click)="photoInput.click()">
+
+                            {{ profileImage ? 'Change Photo' : 'Add Photo' }}
+
+                        </button>
+
+                        @if (profileImage) {
+
+                        <button type="button" class="remove-photo-btn" [disabled]="removing() || saving()"
+                            (click)="removePhoto()">
+
+                            {{ removing() ? 'Removing...' : 'Remove Photo' }}
+
+                        </button>
+
+                        }
+
+                        }
+
+                    </div>
+
+
+                    <p class="photo-hint">
+
+                        JPG, PNG or WebP • Maximum 5 MB
+
+                    </p>
+
+
+                    @if (photoError()) {
+
+                    <p class="photo-error" role="alert">
+
+                        {{ photoError() }}
+
+                    </p>
+
+                    }
+
+
+                    @if (photoSuccess()) {
+
+                    <p class="photo-success" role="status">
+
+                        {{ photoSuccess() }}
+
+                    </p>
+
+                    }
+
+
+                    <h1>Edit Profile</h1>
+
+                    <p class="username">
+                        {{ '@' + username }}
+                    </p>
+
+                    <p class="subtitle">
+                        Tell people a little more about yourself.
+                    </p>
+
+
+                    <!-- Completion indicator -->
+
+                    <div class="completion">
+
+                        <div class="completion-text">
+
+                            <span>Profile completion</span>
+
+                            <strong>
+                                {{ profileCompletion }}%
+                            </strong>
+
+                        </div>
+
+                        <div class="progress-track" role="progressbar" aria-label="Profile completion" aria-valuemin="0"
+                            aria-valuemax="100" [attr.aria-valuenow]="profileCompletion">
+
+                            <div class="progress-fill" [style.width.%]="profileCompletion">
+
+                            </div>
+
+                        </div>
+
+                        @if (!profileImage) {
+
+                        <p class="hint">
+                            A profile photo is needed for 100% completion.
+                        </p>
+
+                        }
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Personal details -->
+
+            <section class="card">
+
+                <h2>Personal Details</h2>
+
+                <p class="description">
+                    Update your basic information.
+                </p>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="fullName">
+                            Full Name *
+                        </label>
+
+                        <input id="fullName" type="text" name="fullName" [(ngModel)]="profile.fullName"
+                            placeholder="Enter your full name" maxlength="100" required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="city">
+                            City *
+                        </label>
+
+                        <input id="city" type="text" name="city" [(ngModel)]="profile.city"
+                            placeholder="Where do you live?" maxlength="100" required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="occupation">
+                            Occupation
+                        </label>
+
+                        <input id="occupation" type="text" name="occupation" [(ngModel)]="profile.occupation"
+                            placeholder="What do you do?" maxlength="100">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="education">
+                            Education
+                        </label>
+
+                        <input id="education" type="text" name="education" [(ngModel)]="profile.education"
+                            placeholder="Your qualification" maxlength="100">
+
+                    </div>
+
+                </div>
+
+
+                <!-- Bio -->
+
+                <div class="form-group bio-section">
+
+                    <label for="bio">
+                        About Me
+                    </label>
+
+                    <textarea id="bio" name="bio" [(ngModel)]="profile.bio"
+                        placeholder="Describe yourself, your hobbies and what makes you unique..." rows="5"
+                        maxlength="500">
+
+            </textarea>
+
+                    <div class="character-count">
+
+                        {{ profile.bio.length }} / 500
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Interests -->
+
+            <section class="card">
+
+                <div class="section-heading">
+
+                    <h2>My Interests</h2>
+
+                    <span class="interest-count">
+
+                        {{ profile.interests.length }} / 10
+
+                    </span>
+
+                </div>
+
+                <p class="description">
+                    Select up to 10 things you enjoy.
+                </p>
+
+                <div class="interests">
+
+                    @for (
+                    interest of availableInterests;
+                    track interest
+                    ) {
+
+                    <button type="button" class="interest-chip" [class.selected]="isSelected(interest)"
+                        [attr.aria-pressed]="isSelected(interest)" [disabled]="saving()"
+                        (click)="toggleInterest(interest)">
+
+                        @if (isSelected(interest)) {
+
+                        <span>&#10003;</span>
+
+                        } @else {
+
+                        <span>+</span>
+
+                        }
+
+                        {{ interest }}
+
+                    </button>
+
+                    }
+
+                </div>
+
+            </section>
+
+
+            <!-- Relationship preferences -->
+
+            <section class="card">
+
+                <h2>Dating Preferences</h2>
+
+                <p class="description">
+                    Tell us what you're looking for.
+                </p>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="lookingFor">
+                            Looking For
+                        </label>
+
+                        <select id="lookingFor" name="lookingFor" [(ngModel)]="profile.lookingFor">
+
+                            <option value="" disabled>
+                                Select relationship type
+                            </option>
+
+                            @for (
+                            option of relationshipOptions;
+                            track option
+                            ) {
+
+                            <option [value]="option">
+                                {{ option }}
+                            </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="interestedIn">
+                            Interested In
+                        </label>
+
+                        <select id="interestedIn" name="interestedIn" [(ngModel)]="profile.interestedIn">
+
+                            <option value="" disabled>
+                                Select preference
+                            </option>
+
+                            @for (
+                            gender of genderPreferences;
+                            track gender
+                            ) {
+
+                            <option [value]="gender">
+                                {{ gender }}
+                            </option>
+
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="minAge">
+                            Minimum Age
+                        </label>
+
+                        <input id="minAge" type="number" name="minAge" [(ngModel)]="profile.minAge" min="18" max="100"
+                            required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="maxAge">
+                            Maximum Age
+                        </label>
+
+                        <input id="maxAge" type="number" name="maxAge" [(ngModel)]="profile.maxAge" min="18" max="100"
+                            required>
+
+                    </div>
+
+                </div>
+
+                <div class="age-summary">
+
+                    Preferred age range:
+
+                    <strong>
+                        {{ profile.minAge }} - {{ profile.maxAge }} years
+                    </strong>
+
+                </div>
+
+            </section>
+
+
+            <!-- Error message -->
+
+            @if (errorMessage()) {
+
+            <div class="error-message" role="alert">
+
+                {{ errorMessage() }}
+
+            </div>
+
+            }
+
+
+            <!-- Success message -->
+
+            @if (successMessage()) {
+
+            <div class="success-message" role="status">
+
+                {{ successMessage() }}
+
+            </div>
+
+            }
+
+
+            <!-- Action buttons -->
+
+            <div class="actions">
+
+                <button type="button" class="cancel-btn" [disabled]="saving()" (click)="cancel()">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit" class="save-btn" [disabled]="saving()">
+
+                    {{ saving() ? 'Saving...' : 'Save Changes' }}
+
+                </button>
+
+            </div>
+
+        </form>
+
+        }
+
+    </main>
+
+</div>

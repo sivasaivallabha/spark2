@@ -1,1 +1,13 @@
-<router-outlet></router-outlet>
+<div
+  class="app-container"
+  [class.with-navigation]="showBottomNav">
+
+  <router-outlet></router-outlet>
+
+</div>
+
+@if (showBottomNav) {
+
+  <app-bottom-nav></app-bottom-nav>
+
+}

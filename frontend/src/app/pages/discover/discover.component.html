@@ -1,0 +1,321 @@
+<div class="discover-page">
+
+  <header class="navbar">
+
+    <button
+      class="back-btn"
+      (click)="goHome()">
+      ←
+    </button>
+
+    <div class="logo">
+      ♥ Spark
+    </div>
+
+    <button
+      class="refresh-btn"
+      (click)="loadProfiles()"
+      [disabled]="loading()">
+      ↻
+    </button>
+
+  </header>
+
+  <main class="discover-content">
+
+    <div class="page-heading">
+      <h1>Discover</h1>
+      <p>Find someone who shares your interests</p>
+    </div>
+
+    <!-- Loading -->
+
+    @if (loading()) {
+
+      <div class="loading-container">
+
+        <div class="loading-heart">♥</div>
+
+        <h3>Finding profiles for you...</h3>
+
+      </div>
+
+    }
+
+    <!-- Error -->
+
+    @if (!loading() && errorMessage()) {
+
+      <div class="error-container">
+
+        <h2>Something went wrong</h2>
+
+        <p>{{ errorMessage() }}</p>
+
+        <button
+          class="primary-btn"
+          (click)="loadProfiles()">
+          Try Again
+        </button>
+
+      </div>
+
+    }
+
+    <!-- Profile discovery -->
+
+    @if (!loading() && !errorMessage()) {
+
+      @if (currentProfile(); as user) {
+
+        <div class="profile-container">
+
+          <div class="profile-counter">
+            {{ remainingProfiles() }} profiles remaining
+          </div>
+
+          <div class="profile-card">
+
+            <!-- Profile image -->
+
+            <div class="profile-image">
+
+              @if (user.profileImage) {
+
+                <img
+                  [src]="user.profileImage"
+                  [alt]="user.fullName">
+
+              } @else {
+
+                <div class="default-avatar">
+                  {{ user.fullName.charAt(0).toUpperCase() }}
+                </div>
+
+              }
+
+              <div class="image-overlay">
+
+                <h2>
+                  {{ user.fullName }}, {{ user.age }}
+                </h2>
+
+                @if (user.city) {
+
+                  <p class="location">
+                    📍 {{ user.city }}
+                  </p>
+
+                }
+
+                @if (user.occupation) {
+
+                  <p class="occupation">
+                    💼 {{ user.occupation }}
+                  </p>
+
+                }
+
+              </div>
+
+            </div>
+
+            <!-- Profile details -->
+
+            <div class="profile-info">
+
+              @if (user.bio) {
+
+                <div class="bio-section">
+
+                  <h3>About me</h3>
+
+                  <p>{{ user.bio }}</p>
+
+                </div>
+
+              }
+
+              <!-- Common interests -->
+
+              @if (user.commonInterests.length > 0) {
+
+                <div class="common-section">
+
+                  <h3>♥ Things in common</h3>
+
+                  <div class="interest-list">
+
+                    @for (interest of user.commonInterests; track $index) {
+
+                      <span class="common-interest">
+                        {{ interest }}
+                      </span>
+
+                    }
+
+                  </div>
+
+                </div>
+
+              }
+
+              <!-- Expand details -->
+
+              <button
+                class="details-btn"
+                (click)="toggleDetails()"
+                [attr.aria-expanded]="showDetails()">
+
+                {{ showDetails() ? 'Show less ▲' : 'View full profile ▼' }}
+
+              </button>
+
+              @if (showDetails()) {
+
+                <div class="additional-details">
+
+                  <div class="detail-item">
+
+                    <h4>Gender</h4>
+
+                    <p>{{ user.gender }}</p>
+
+                  </div>
+
+                  @if (user.education) {
+
+                    <div class="detail-item">
+
+                      <h4>🎓 Education</h4>
+
+                      <p>{{ user.education }}</p>
+
+                    </div>
+
+                  }
+
+                  @if (user.lookingFor) {
+
+                    <div class="detail-item">
+
+                      <h4>💖 Looking for</h4>
+
+                      <p>{{ user.lookingFor }}</p>
+
+                    </div>
+
+                  }
+
+                  @if (user.interests.length > 0) {
+
+                    <div class="detail-item">
+
+                      <h4>Interests</h4>
+
+                      <div class="interest-list">
+
+                        @for (interest of user.interests; track $index) {
+
+                          <span class="interest-tag">
+                            {{ interest }}
+                          </span>
+
+                        }
+
+                      </div>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+          </div>
+
+          <!-- Action buttons -->
+
+          <div class="action-buttons">
+
+            <button
+              class="action-btn undo-btn"
+              (click)="previousProfile()"
+              [disabled]="currentIndex() === 0"
+              aria-label="Previous profile">
+              ↶
+            </button>
+
+            <button
+              class="action-btn skip-btn"
+              (click)="skipProfile()"
+              aria-label="Skip profile">
+              ✕
+            </button>
+
+            <button
+              class="action-btn like-btn"
+              disabled
+              aria-label="Like coming soon">
+              ♥
+            </button>
+
+          </div>
+
+        </div>
+
+      } @else {
+
+        <!-- Empty profiles -->
+
+        <div class="empty-container">
+
+          <div class="empty-icon">♥</div>
+
+          @if (profiles().length === 0) {
+
+            <h2>No matching profiles found</h2>
+
+            <p>
+              Try updating your dating preferences
+              or check back later.
+            </p>
+
+          } @else {
+
+            <h2>You're all caught up!</h2>
+
+            <p>You have viewed all available profiles.</p>
+
+            <button
+              class="secondary-btn"
+              (click)="previousProfile()">
+              Previous Profile
+            </button>
+
+          }
+
+          <button
+            class="primary-btn"
+            (click)="loadProfiles()">
+            Refresh Profiles
+          </button>
+
+          <button
+            class="secondary-btn"
+            (click)="goHome()">
+            Back to Home
+          </button>
+
+        </div>
+
+      }
+
+    }
+
+  </main>
+
+</div>
