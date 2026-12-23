@@ -81,15 +81,39 @@
 
     }
 
-    <!-- Spark logo -->
+    <!-- Voice call control -->
 
-    <div class="header-heart">
+    @if (otherUser() && !loading() && !errorMessage()) {
 
-      &hearts;
+      @if (outgoingCall(); as call) {
 
-    </div>
+        <button
+          type="button"
+          class="call-control"
+          [disabled]="callRequestPending()"
+          (click)="endVoiceCall()">
+          {{ call.status === 'RINGING' ? 'Cancel' : 'End call' }}
+        </button>
+
+      } @else {
+
+        <button
+          type="button"
+          class="call-control"
+          [disabled]="callRequestPending() || !!voiceAudio.callId()"
+          (click)="startVoiceCall()">
+          Call
+        </button>
+
+      }
+
+    }
 
   </header>
+
+@if (callNotice()) {
+  <p class="call-notice" role="status">{{ callNotice() }}</p>
+}
 
   <!-- Loading screen -->
 

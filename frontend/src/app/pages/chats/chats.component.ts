@@ -44,6 +44,8 @@ import {
 export class ChatsComponent
   implements OnInit, OnDestroy {
 
+  private releaseConnection?: () => void;
+
   private chatService = inject(ChatService);
 
   private chatSocketService =
@@ -125,7 +127,7 @@ export class ChatsComponent
 
     this.registerSocketEvents();
 
-    this.chatSocketService.connect();
+    this.releaseConnection = this.chatSocketService.acquireConnection();
 
     void this.loadConversations();
 
@@ -480,7 +482,7 @@ async openChat(
       this.handleVisibilityChange
     );
 
-    this.chatSocketService.disconnect();
+    this.releaseConnection?.();
 
   }
 

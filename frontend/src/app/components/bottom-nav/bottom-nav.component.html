@@ -63,26 +63,32 @@
   <!-- Chats -->
 
   <a
-    routerLink="/chats"
-    routerLinkActive="active"
-    ariaCurrentWhenActive="page"
-    class="nav-item">
+  routerLink="/chats"
+  routerLinkActive="active"
+  ariaCurrentWhenActive="page"
+  class="nav-item"
+  [attr.aria-label]="unreadCount() > 0
+    ? 'Chats, ' + unreadCount() + ' unread messages'
+    : 'Chats'">
 
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-
+  <div class="chat-nav-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24">
       <path
         d="M21 11.5A9 9 0 0 1 8 19.5L3 21L4.5 16A9 9 0 1 1 21 11.5Z">
       </path>
-
       <path d="M8 10H16"/>
-
       <path d="M8 14H13"/>
-
     </svg>
 
-    <span>Chats</span>
+    @if (unreadCount() > 0) {
+      <span class="chat-unread-badge">
+        {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+      </span>
+    }
+  </div>
 
-  </a>
+  <span>Chats</span>
+</a>
 
   <!-- Profile -->
 

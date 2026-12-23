@@ -9,14 +9,21 @@ datasource db {
   provider = "postgresql"
 }
 
-// Swipe actions
-
 enum SwipeAction {
   LIKE
   PASS
 }
 
-// User profiles
+enum VoiceCallStatus {
+  RINGING
+  ACCEPTED
+  CONNECTED
+  DECLINED
+  CANCELED
+  MISSED
+  ENDED
+  FAILED
+}
 
 model Profile {
   id           String   @id @db.Uuid
@@ -41,24 +48,19 @@ model Profile {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Swipe relationships
-
   sentSwipes     Swipe[] @relation("SentSwipes")
   receivedSwipes Swipe[] @relation("ReceivedSwipes")
-
-  // Match relationships
 
   matchesAsUserOne Match[] @relation("UserOneMatches")
   matchesAsUserTwo Match[] @relation("UserTwoMatches")
 
-  // Message relationships
-
   sentMessages Message[] @relation("SentMessages")
+
+  outgoingVoiceCalls VoiceCall[] @relation("VoiceCallCaller")
+  incomingVoiceCalls VoiceCall[] @relation("VoiceCallRecipient")
 
   @@map("profiles")
 }
-
-// Likes and passes
 
 model Swipe {
   id         String      @id @default(uuid()) @db.Uuid
@@ -74,11 +76,8 @@ model Swipe {
 
   @@unique([senderId, receiverId])
   @@index([receiverId, action])
-
   @@map("swipes")
 }
-
-// Mutual matches
 
 model Match {
   id        String  @id @default(uuid()) @db.Uuid
@@ -92,39 +91,54 @@ model Match {
   userOne Profile @relation("UserOneMatches", fields: [userOneId], references: [id], onDelete: Cascade)
   userTwo Profile @relation("UserTwoMatches", fields: [userTwoId], references: [id], onDelete: Cascade)
 
-  // Conversation messages
-
-  messages Message[]
+  messages   Message[]
+  voiceCalls VoiceCall[]
 
   @@unique([userOneId, userTwoId])
   @@index([userOneId, isActive])
   @@index([userTwoId, isActive])
-
   @@map("matches")
 }
 
-// Private chat messages
-
 model Message {
-  id              String    @id @default(uuid()) @db.Uuid
-  matchId         String    @db.Uuid
-  senderId        String    @db.Uuid
-  clientMessageId String    @db.Uuid
+  id              String @id @default(uuid()) @db.Uuid
+  matchId         String @db.Uuid
+  senderId        String @db.Uuid
+  clientMessageId String @db.Uuid
+  content         String @db.VarChar(2000)
 
-  content String @db.VarChar(2000)
-
-  readAt DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   match  Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
   sender Profile @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
 
   @@unique([senderId, clientMessageId])
-
   @@index([matchId, createdAt, id])
   @@index([matchId, readAt, senderId])
-
   @@map("messages")
+}
+
+model VoiceCall {
+  id          String          @id @default(uuid()) @db.Uuid
+  matchId     String          @db.Uuid
+  callerId    String          @db.Uuid
+  recipientId String          @db.Uuid
+  status      VoiceCallStatus @default(RINGING)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  acceptedAt  DateTime?
+  connectedAt DateTime?
+  endedAt     DateTime?
+
+  match     Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  caller    Profile @relation("VoiceCallCaller", fields: [callerId], references: [id], onDelete: Cascade)
+  recipient Profile @relation("VoiceCallRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+  @@index([callerId, status])
+  @@index([recipientId, status])
+  @@map("voice_calls")
 }

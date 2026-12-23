@@ -11,3 +11,61 @@
   <app-bottom-nav></app-bottom-nav>
 
 }
+
+
+@if (incomingVoiceCall(); as call) {
+  <aside class="incoming-call-banner" aria-label="Incoming voice call">
+    <strong role="status">Incoming voice call</strong>
+    <span>Someone you matched with is calling.</span>
+
+    <div class="incoming-call-actions">
+      <button
+        type="button"
+        [disabled]="answeringCall()"
+        (click)="respondToIncomingCall(call.callId, 'accept')">
+        Accept
+      </button>
+
+      <button
+        type="button"
+        [disabled]="answeringCall()"
+        (click)="respondToIncomingCall(call.callId, 'decline')">
+        Decline
+      </button>
+    </div>
+
+    @if (callFeedback()) {
+      <span role="status">{{ callFeedback() }}</span>
+    }
+  </aside>
+} @else if (callFeedback()) {
+  <aside class="incoming-call-banner" aria-label="Call update">
+    <span role="status">{{ callFeedback() }}</span>
+    <div class="incoming-call-actions">
+      <button type="button" (click)="callFeedback.set('')">Dismiss</button>
+    </div>
+  </aside>
+}
+
+@if (voiceAudio.callId(); as activeCallId) {
+  @if (!answeringCall()) {
+    <aside class="active-call-banner" aria-label="Active voice call">
+      <span role="status">{{ voiceAudio.notice() }}</span>
+
+      <div class="incoming-call-actions">
+        @if (voiceAudio.playbackBlocked()) {
+          <button type="button" (click)="voiceAudio.playAudio()">
+            Play audio
+          </button>
+        }
+
+        <button
+          type="button"
+          [disabled]="voiceAudio.ending()"
+          (click)="voiceAudio.end(activeCallId)">
+          End call
+        </button>
+      </div>
+    </aside>
+  }
+}

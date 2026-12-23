@@ -3,7 +3,10 @@ import {
   WebSocketServer,
   OnGatewayInit,
   OnGatewayConnection,
-  OnGatewayDisconnect
+  OnGatewayDisconnect,
+  ConnectedSocket,
+  MessageBody,
+  SubscribeMessage
 } from '@nestjs/websockets';
 
 import { Logger } from '@nestjs/common';
@@ -14,6 +17,15 @@ import {
 } from 'socket.io';
 
 import { ChatService } from './chat.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+type VoiceSignalKind = 'offer' | 'answer' | 'ice';
+
+interface VoiceSignal {
+  callId: string;
+  kind: VoiceSignalKind;
+  data: string;
+}
 
 @WebSocketGateway({
 
@@ -46,8 +58,9 @@ export class ChatGateway implements
     new Logger(ChatGateway.name);
 
   constructor(
-    private readonly chatService: ChatService
-  ) {}
+    private readonly chatService: ChatService,
+    private readonly prisma: PrismaService
+  ) { }
 
   // Authenticate every new socket connection
 
@@ -181,6 +194,111 @@ export class ChatGateway implements
         refresh: true
       });
 
+  }
+
+
+
+  notifyIncomingVoiceCall(call: {
+    id: string;
+    matchId: string;
+    callerId: string;
+    recipientId: string;
+    createdAt: Date;
+  }): void {
+    this.server.to(`user:${call.recipientId}`).emit('voiceCallIncoming', {
+      callId: call.id,
+      matchId: call.matchId,
+      callerId: call.callerId,
+      createdAt: call.createdAt.toISOString()
+    });
+  }
+
+
+  notifyVoiceCallStatus(call: {
+    id: string;
+    matchId: string;
+    callerId: string;
+    recipientId: string;
+    status: string;
+  }): void {
+    this.server
+      .to(`user:${call.callerId}`)
+      .to(`user:${call.recipientId}`)
+      .emit('voiceCallStatusChanged', {
+        callId: call.id,
+        matchId: call.matchId,
+        status: call.status
+      });
+  }
+
+  @SubscribeMessage('voiceCallSignal')
+  async handleVoiceCallSignal(
+    @ConnectedSocket() socket: Socket,
+    @MessageBody() payload: unknown
+  ) {
+    const userId: unknown = socket.data.userId;
+
+    if (typeof userId !== 'string') {
+      return { success: false, message: 'Authentication required' };
+    }
+
+    if (!this.isVoiceSignal(payload)) {
+      return { success: false, message: 'Invalid call signal' };
+    }
+
+    const call = await this.prisma.voiceCall.findFirst({
+      where: {
+        id: payload.callId,
+        status: { in: ['ACCEPTED', 'CONNECTED'] },
+        OR: [{ callerId: userId }, { recipientId: userId }],
+        match: {
+          isActive: true,
+          userOne: { isActive: true },
+          userTwo: { isActive: true }
+        }
+      },
+      select: { callerId: true, recipientId: true }
+    });
+
+    if (!call) {
+      return { success: false, message: 'Call is unavailable' };
+    }
+
+    const isCaller = call.callerId === userId;
+
+    if (
+      (payload.kind === 'offer' && !isCaller) ||
+      (payload.kind === 'answer' && isCaller)
+    ) {
+      return { success: false, message: 'Invalid signal for this participant' };
+    }
+
+    const peerId = isCaller ? call.recipientId : call.callerId;
+
+    this.server.to(`user:${peerId}`).emit('voiceCallSignal', {
+      callId: payload.callId,
+      kind: payload.kind,
+      data: payload.data
+    });
+
+    return { success: true };
+  }
+
+  private isVoiceSignal(value: unknown): value is VoiceSignal {
+    if (typeof value !== 'object' || value === null) {
+      return false;
+    }
+
+    const signal = value as Partial<VoiceSignal>;
+
+    return (
+      typeof signal.callId === 'string' &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(signal.callId) &&
+      (signal.kind === 'offer' || signal.kind === 'answer' || signal.kind === 'ice') &&
+      typeof signal.data === 'string' &&
+      signal.data.length > 0 &&
+      signal.data.length <= 32_768
+    );
   }
 
   // Notify both users about read receipts

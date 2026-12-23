@@ -18,10 +18,11 @@ import {
 } from '@angular/router';
 
 import {
+  HttpClient,
   HttpErrorResponse
 } from '@angular/common/http';
 
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 
 import {
   ChatService,
@@ -33,6 +34,10 @@ import {
   ChatSocketService
 } from '../../services/chat-socket.service';
 
+import { AuthService } from '../../services/auth.service';
+import { VoiceAudioService } from '../../services/voice-audio.service';
+import { environment } from '../../../environments/environment';
+
 // Message displayed in the chat screen
 
 interface DisplayMessage extends ChatMessage {
@@ -41,6 +46,12 @@ interface DisplayMessage extends ChatMessage {
 
   failed?: boolean;
 
+}
+
+interface OutgoingVoiceCall {
+  id: string;
+  status: 'RINGING' | 'ACCEPTED' | 'DECLINED' | 'CANCELED' | 'MISSED' | 'ENDED';
+  createdAt: string;
 }
 
 @Component({
@@ -71,6 +82,8 @@ export class ChatRoomComponent
 
   private destroyed = false;
 
+  private releaseConnection?: () => void;
+
   private refreshing = false;
 
   private refreshPending = false;
@@ -78,6 +91,146 @@ export class ChatRoomComponent
   private markingAsRead = false;
 
   private initialized = false;
+
+  private readonly callHttp = inject(HttpClient);
+  private readonly callAuth = inject(AuthService);
+  private readonly callEvents = new Map<string, OutgoingVoiceCall['status']>();
+  private outgoingCallTimer: ReturnType<typeof setTimeout> | undefined;
+
+  readonly outgoingCall = signal<OutgoingVoiceCall | null>(null);
+  readonly callRequestPending = signal(false);
+  readonly callNotice = signal('');
+  readonly voiceAudio = inject(VoiceAudioService);
+
+  async startVoiceCall(): Promise<void> {
+  if (
+    !this.matchId ||
+    !this.otherUser() ||
+    this.callRequestPending() ||
+    this.outgoingCall() ||
+    this.voiceAudio.callId()
+  ) {
+    return;
+  }
+
+  this.callEvents.clear();
+  this.callRequestPending.set(true);
+  this.callNotice.set('');
+
+  try {
+    const headers = await this.getCallHeaders();
+    const response = await firstValueFrom(
+      this.callHttp.post<{ success: true; call: OutgoingVoiceCall }>(
+        `${environment.apiUrl}/voice-calls/start`,
+        { matchId: this.matchId },
+        { headers }
+      )
+    );
+
+    if (this.destroyed) {
+      return;
+    }
+
+    this.outgoingCall.set(response.call);
+    this.updateOutgoingCall(
+      response.call.id,
+      this.callEvents.get(response.call.id) ?? response.call.status
+    );
+  } catch (error: unknown) {
+    this.callNotice.set(
+      error instanceof HttpErrorResponse && error.status === 409
+        ? 'A participant already has an active call. End it before starting another.'
+        : 'Couldn’t start the call. Try again.'
+    );
+  } finally {
+    this.callRequestPending.set(false);
+  }
+}
+
+async endVoiceCall(): Promise<void> {
+  const call = this.outgoingCall();
+
+  if (!call || this.callRequestPending()) {
+    return;
+  }
+
+  this.callRequestPending.set(true);
+
+  try {
+    const headers = await this.getCallHeaders();
+    const response = await firstValueFrom(
+      this.callHttp.patch<{ success: true; call: OutgoingVoiceCall }>(
+        `${environment.apiUrl}/voice-calls/${encodeURIComponent(call.id)}/end`,
+        {},
+        { headers }
+      )
+    );
+
+    if (!this.destroyed) {
+      this.updateOutgoingCall(call.id, response.call.status);
+    }
+  } catch (error: unknown) {
+    if (this.outgoingCall()?.id === call.id) {
+      this.callNotice.set('Couldn’t end the call. Try again.');
+    }
+  } finally {
+    this.callRequestPending.set(false);
+  }
+}
+
+private async getCallHeaders(): Promise<{ Authorization: string }> {
+  const token = await this.callAuth.getAccessToken();
+
+  if (!token) {
+    throw new Error('Authentication required');
+  }
+
+  return { Authorization: `Bearer ${token}` };
+}
+
+private updateOutgoingCall(
+  callId: string,
+  status: OutgoingVoiceCall['status']
+): void {
+  const call = this.outgoingCall();
+
+  if (!call || call.id !== callId) {
+    return;
+  }
+
+  clearTimeout(this.outgoingCallTimer);
+
+  switch (status) {
+    case 'RINGING': {
+      this.callNotice.set('Ringing…');
+      const remainingMs = Date.parse(call.createdAt) + 45_000 - Date.now();
+
+      this.outgoingCallTimer = setTimeout(() => {
+        this.updateOutgoingCall(callId, 'MISSED');
+      }, Math.max(0, Math.min(remainingMs, 45_000)));
+      break;
+    }
+
+    case 'ACCEPTED':
+      this.outgoingCall.set({ ...call, status });
+      this.callNotice.set('');
+
+      if (this.voiceAudio.callId() !== callId) {
+        void this.voiceAudio.startCaller(callId);
+      }
+
+      break;
+
+    default:
+      this.outgoingCall.set(null);
+      this.callNotice.set({
+        DECLINED: 'Call declined.',
+        CANCELED: 'Call canceled.',
+        MISSED: 'No answer.',
+        ENDED: 'Call ended.'
+      }[status]);
+  }
+}
 
   @ViewChild('messagesContainer')
   messagesContainer?: ElementRef<HTMLDivElement>;
@@ -142,7 +295,7 @@ export class ChatRoomComponent
 
     this.registerSocketEvents();
 
-    this.chatSocketService.connect();
+    this.releaseConnection = this.chatSocketService.acquireConnection();
 
     document.addEventListener(
       'visibilitychange',
@@ -284,6 +437,16 @@ export class ChatRoomComponent
 
         })
 
+    );
+
+    this.subscriptions.add(
+      this.chatSocketService.voiceCallStatus$.subscribe(event => {
+        if (this.outgoingCall()?.id === event.callId) {
+          this.updateOutgoingCall(event.callId, event.status);
+        } else if (this.callRequestPending() && !this.outgoingCall()) {
+          this.callEvents.set(event.callId, event.status);
+        }
+      })
     );
 
   }
@@ -1094,6 +1257,8 @@ export class ChatRoomComponent
 
     this.destroyed = true;
 
+    clearTimeout(this.outgoingCallTimer);
+
     this.subscriptions.unsubscribe();
 
     document.removeEventListener(
@@ -1101,7 +1266,7 @@ export class ChatRoomComponent
       this.handleVisibilityChange
     );
 
-    this.chatSocketService.disconnect();
+    this.releaseConnection?.();
 
   }
 

@@ -8,11 +8,7 @@
       ♥ Spark
     </div>
 
-    <button
-      class="refresh-btn"
-      (click)="loadMatches()"
-      [disabled]="loading()"
-      aria-label="Refresh matches">
+    <button class="refresh-btn" (click)="loadMatches()" [disabled]="loading()" aria-label="Refresh matches">
 
       ↻
 
@@ -30,11 +26,11 @@
 
       @if (!loading() && !errorMessage()) {
 
-        <span class="match-count">
+      <span class="match-count">
 
-          {{ matches().length }}
+        {{ matches().length }}
 
-        </span>
+      </span>
 
       }
 
@@ -50,13 +46,13 @@
 
     @if (loading()) {
 
-      <div class="loading-container">
+    <div class="loading-container">
 
-        <div class="loading-heart">♥</div>
+      <div class="loading-heart">♥</div>
 
-        <p>Loading your matches...</p>
+      <p>Loading your matches...</p>
 
-      </div>
+    </div>
 
     }
 
@@ -64,21 +60,19 @@
 
     @else if (errorMessage()) {
 
-      <div class="empty-container">
+    <div class="empty-container">
 
-        <h2>Something went wrong</h2>
+      <h2>Something went wrong</h2>
 
-        <p>{{ errorMessage() }}</p>
+      <p>{{ errorMessage() }}</p>
 
-        <button
-          class="primary-btn"
-          (click)="loadMatches()">
+      <button class="primary-btn" (click)="loadMatches()">
 
-          Try Again
+        Try Again
 
-        </button>
+      </button>
 
-      </div>
+    </div>
 
     }
 
@@ -86,24 +80,24 @@
 
     @else if (matches().length === 0) {
 
-      <div class="empty-container">
+    <div class="empty-container">
 
-        <div class="empty-heart">♥</div>
+      <div class="empty-heart">♥</div>
 
-        <h2>No matches yet</h2>
+      <h2>No matches yet</h2>
 
-        <p>
-          Discover new people and like their profiles.
-          When someone likes you back, they will appear here.
-        </p>
+      <p>
+        Discover new people and like their profiles.
+        When someone likes you back, they will appear here.
+      </p>
 
-        <a routerLink="/discover" class="primary-btn">
+      <a routerLink="/discover" class="primary-btn">
 
-          Discover People →
+        Discover People →
 
-        </a>
+      </a>
 
-      </div>
+    </div>
 
     }
 
@@ -111,219 +105,207 @@
 
     @else {
 
-      <div class="matches-list">
+    <div class="matches-list">
 
-        @for (match of matches(); track match.matchId) {
+      @for (match of matches(); track match.matchId) {
 
-          <div class="match-card">
+      <div class="match-card">
 
-            <!-- Profile summary -->
+        <!-- Profile summary -->
 
-            <div class="match-summary">
+        <div class="match-summary">
 
-              <div class="avatar-wrapper">
+          <div class="avatar-wrapper">
 
-                @if (match.profile.profileImage) {
+            @if (match.profile.profileImage) {
 
-                  <img
-                    [src]="match.profile.profileImage"
-                    [alt]="match.profile.fullName"
-                    (error)="handleImageError(match.matchId)">
+            <img [src]="match.profile.profileImage" [alt]="match.profile.fullName"
+              (error)="handleImageError(match.matchId)">
 
-                } @else {
+            } @else {
 
-                  <div class="default-avatar">
+            <div class="default-avatar">
 
-                    {{ match.profile.fullName.charAt(0).toUpperCase() }}
-
-                  </div>
-
-                }
-
-                <div class="heart-badge">♥</div>
-
-              </div>
-
-              <div class="match-info">
-
-                <h2>
-                  {{ match.profile.fullName }},
-                  {{ match.profile.age }}
-                </h2>
-
-                @if (match.profile.city) {
-
-                  <p>
-                    📍 {{ match.profile.city }}
-                  </p>
-
-                }
-
-                @if (match.profile.occupation) {
-
-                  <p>
-                    💼 {{ match.profile.occupation }}
-                  </p>
-
-                }
-
-                <span class="matched-date">
-
-                  Matched on
-                  {{ match.matchedAt | date:'dd MMM yyyy' }}
-
-                </span>
-
-              </div>
+              {{ match.profile.fullName.charAt(0).toUpperCase() }}
 
             </div>
 
-            <!-- Common interests -->
+            }
 
-            @if (match.profile.commonInterests.length > 0) {
+            <div class="heart-badge">♥</div>
 
-              <div class="common-section">
+          </div>
 
-                <h3>
+          <div class="match-info">
 
-                  ♥ {{ match.profile.commonInterests.length }}
-                  interests in common
+            <h2>
+              {{ match.profile.fullName }},
+              {{ match.profile.age }}
+            </h2>
 
-                </h3>
+            @if (match.profile.city) {
 
-                <div class="interest-list">
-
-                  @for (
-                    interest of match.profile.commonInterests;
-                    track $index
-                  ) {
-
-                    <span class="interest-chip">
-
-                      {{ interest }}
-
-                    </span>
-
-                  }
-
-                </div>
-
-              </div>
+            <p>
+              📍 {{ match.profile.city }}
+            </p>
 
             }
 
-            <!-- Expanded profile -->
+            @if (match.profile.occupation) {
 
-            @if (selectedMatchId() === match.matchId) {
-
-              <div class="expanded-profile">
-
-                @if (match.profile.profileImage) {
-
-                  <img
-                    class="full-image"
-                    [src]="match.profile.profileImage"
-                    [alt]="match.profile.fullName"
-                    (error)="handleImageError(match.matchId)">
-
-                }
-
-                @if (match.profile.bio) {
-
-                  <div class="detail-item">
-
-                    <h4>About me</h4>
-
-                    <p>{{ match.profile.bio }}</p>
-
-                  </div>
-
-                }
-
-                @if (match.profile.education) {
-
-                  <div class="detail-item">
-
-                    <h4>Education</h4>
-
-                    <p>{{ match.profile.education }}</p>
-
-                  </div>
-
-                }
-
-                @if (match.profile.lookingFor) {
-
-                  <div class="detail-item">
-
-                    <h4>Looking for</h4>
-
-                    <p>{{ match.profile.lookingFor }}</p>
-
-                  </div>
-
-                }
-
-                <div class="detail-item">
-
-                  <h4>All interests</h4>
-
-                  <div class="interest-list">
-
-                    @for (
-                      interest of match.profile.interests;
-                      track $index
-                    ) {
-
-                      <span class="interest-chip">
-
-                        {{ interest }}
-
-                      </span>
-
-                    }
-
-                  </div>
-
-                </div>
-
-              </div>
+            <p>
+              💼 {{ match.profile.occupation }}
+            </p>
 
             }
 
-            <!-- Actions -->
+            <span class="matched-date">
 
-            <div class="match-actions">
+              Matched on
+              {{ match.matchedAt | date:'dd MMM yyyy' }}
 
-              <button
-                class="profile-btn"
-                (click)="toggleProfile(match.matchId)"
-                [attr.aria-expanded]="selectedMatchId() === match.matchId">
+            </span>
 
-                {{
-                  selectedMatchId() === match.matchId
-                    ? 'Close Profile'
-                    : 'View Profile'
-                }}
+          </div>
 
-              </button>
+        </div>
 
-              <button
-                class="message-btn"
-                disabled
-                title="Messaging coming soon">
+        <!-- Common interests -->
 
-                Message
+        @if (match.profile.commonInterests.length > 0) {
 
-              </button>
+        <div class="common-section">
+
+          <h3>
+
+            ♥ {{ match.profile.commonInterests.length }}
+            interests in common
+
+          </h3>
+
+          <div class="interest-list">
+
+            @for (
+            interest of match.profile.commonInterests;
+            track $index
+            ) {
+
+            <span class="interest-chip">
+
+              {{ interest }}
+
+            </span>
+
+            }
+
+          </div>
+
+        </div>
+
+        }
+
+        <!-- Expanded profile -->
+
+        @if (selectedMatchId() === match.matchId) {
+
+        <div class="expanded-profile">
+
+          @if (match.profile.profileImage) {
+
+          <img class="full-image" [src]="match.profile.profileImage" [alt]="match.profile.fullName"
+            (error)="handleImageError(match.matchId)">
+
+          }
+
+          @if (match.profile.bio) {
+
+          <div class="detail-item">
+
+            <h4>About me</h4>
+
+            <p>{{ match.profile.bio }}</p>
+
+          </div>
+
+          }
+
+          @if (match.profile.education) {
+
+          <div class="detail-item">
+
+            <h4>Education</h4>
+
+            <p>{{ match.profile.education }}</p>
+
+          </div>
+
+          }
+
+          @if (match.profile.lookingFor) {
+
+          <div class="detail-item">
+
+            <h4>Looking for</h4>
+
+            <p>{{ match.profile.lookingFor }}</p>
+
+          </div>
+
+          }
+
+          <div class="detail-item">
+
+            <h4>All interests</h4>
+
+            <div class="interest-list">
+
+              @for (
+              interest of match.profile.interests;
+              track $index
+              ) {
+
+              <span class="interest-chip">
+
+                {{ interest }}
+
+              </span>
+
+              }
 
             </div>
 
           </div>
 
+        </div>
+
         }
 
+        <!-- Actions -->
+
+        <div class="match-actions">
+
+          <button class="profile-btn" (click)="toggleProfile(match.matchId)"
+            [attr.aria-expanded]="selectedMatchId() === match.matchId">
+
+            {{
+            selectedMatchId() === match.matchId
+            ? 'Close Profile'
+            : 'View Profile'
+            }}
+
+          </button>
+
+          <a class="primary-btn" [routerLink]="['/chat-room', match.matchId]">
+            Message
+          </a>
+
+        </div>
+
       </div>
+
+      }
+
+    </div>
 
     }
 

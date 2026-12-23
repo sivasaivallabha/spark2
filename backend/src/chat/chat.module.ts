@@ -28,7 +28,8 @@ import { ProfilesModule }
   ],
 
   exports: [
-    ChatService
+    ChatService,
+    ChatGateway
   ]
 
 })

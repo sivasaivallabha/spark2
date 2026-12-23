@@ -2,6 +2,7 @@ export const environment = {
   production: false,
 
   apiUrl: 'https://spark2-0ho9.onrender.com',
+ // apiUrl: 'http://localhost:3000',
   
 
   supabaseUrl: 'https://rtjhzewunkvxtwoblvch.supabase.co',

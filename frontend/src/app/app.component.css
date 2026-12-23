@@ -23,3 +23,53 @@
   }
 
 }
+.incoming-call-banner {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 1100;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 4px;
+  width: min(420px, calc(100% - 24px));
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #a81f52;
+  color: white;
+  box-shadow: 0 6px 20px rgba(55, 24, 49, 0.2);
+}
+
+.incoming-call-banner span {
+  font-size: 14px;
+}
+.incoming-call-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.incoming-call-actions button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid white;
+  border-radius: 10px;
+  background: white;
+  color: #851741;
+  font-weight: 700;
+}
+
+.incoming-call-actions button:disabled {
+  opacity: 0.65;
+}
+
+.active-call-banner {
+  position: fixed;
+  inset: auto 12px calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index: 1100;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #a81f52;
+  color: white;
+}

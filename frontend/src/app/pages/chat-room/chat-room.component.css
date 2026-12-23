@@ -838,3 +838,27 @@
   }
 
 }
+
+.call-control {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #f2c9d8;
+  border-radius: 12px;
+  background: #fff0f5;
+  color: #a81f52;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.call-control:disabled {
+  opacity: 0.6;
+}
+
+.call-notice {
+  flex-shrink: 0;
+  padding: 9px 16px;
+  background: #fff0f5;
+  color: #851741;
+  text-align: center;
+  font-size: 14px;
+}

@@ -145,3 +145,26 @@
   }
 
 }
+.chat-nav-icon {
+  position: relative;
+  display: flex;
+}
+
+.nav-item .chat-unread-badge {
+  position: absolute;
+  top: -5px;
+  left: calc(100% - 8px);
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid white;
+  border-radius: 999px;
+  background: #c91e5b;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
