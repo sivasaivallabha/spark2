@@ -8,8 +8,9 @@ const config: CapacitorConfig = {
 
   webDir: 'dist/frontend/browser',
 
+
   server: {
-    androidScheme: 'http'
+    androidScheme: 'https'
   }
 
 };
